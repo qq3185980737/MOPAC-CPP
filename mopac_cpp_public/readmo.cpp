@@ -49,8 +49,9 @@ extern std::vector<int> labels,na,nb,nc,nbonds;
 extern std::vector<std::vector<int>> lopt, loc;
 extern std::vector<std::vector<double>> geo, coord;
 extern std::vector<double> xparam, atmass;
-extern std::string chains,txtatm;
-extern std::vector<double> break_coords;
+extern std::string chains;
+extern std::vector<std::string> txtatm;
+extern std::vector<std::vector<double>> break_coords;
 extern std::vector<char> l_atom;
 }
 namespace chanel_C { extern int iw,ir,ilog; extern std::string log_fn; }

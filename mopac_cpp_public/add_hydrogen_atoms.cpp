@@ -72,9 +72,13 @@ void reset_breaks();  // defined in this file
 namespace {
 
 // Fortran substring s(a:b) (1-based, inclusive) -> std::string.
+// 【修复11】原来只夹了 b，没夹 a：当 a > s.size()（例如对非 PDB 的短标签
+// "C" 取 txtatm(j)(23:)）时 a-1 越过 size，std::string::substr 直接抛
+// out_of_range 使进程异常终止（0xC0000409）。Fortran 语义是返回空串。
 inline std::string fsub(const std::string& s, int a, int b) {
     if (a < 1) a = 1;
     if (b > (int)s.size()) b = (int)s.size();
+    if (a > b) return std::string();
     return s.substr(a - 1, b - a + 1);
 }
 
@@ -1612,10 +1616,13 @@ void reset_breaks() {
     breaks[mk::nbreaks + 1] = 0;
     j = 1;
     for (i = 1; i <= mk::numat; ++i) {
-        char buf[64];
-        std::snprintf(buf, sizeof(buf), "%-6s%5d%15s",
-                      txtatm[i].substr(0, 6).c_str(), i + j - 1,
-                      txtatm[i].substr(11).c_str());
+        char buf[80];
+        // Fortran: write(txtatm(i),'(a6,i5,a15)')txtatm(i)(:6),i+j-1,txtatm(i)(12:)
+        // 【修复11】substr(11) 在 len<12 时抛 out_of_range，改走 fsub（越界返回空串）。
+        const std::string left6 = txtatm[i].substr(0, std::min<size_t>(6, txtatm[i].size()));
+        const std::string right = fsub(txtatm[i], 12, (int)txtatm[i].size());
+        std::snprintf(buf, sizeof(buf), "%-6s%5d%15s", left6.c_str(), i + j - 1,
+                      right.c_str());
         txtatm[i] = buf;
         if (i == breaks[j]) j = j + 1;
     }

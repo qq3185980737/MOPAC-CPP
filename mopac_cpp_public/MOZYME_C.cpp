@@ -10,9 +10,51 @@
 // MOZYME_C.cpp — storage for MOZYME_C (subset).
 #include "MOZYME_C.h"
 namespace MOZYME_C {
-std::vector<std::string> afn;
-std::vector<std::vector<std::string>> atomname;
-std::vector<int> n_add;
+// 【修复12】Fortran 里 afn(20)/atomname(20,14)/n_add(20) 是带 data 语句的模块
+// 静态表（20 种氨基酸的 3 字母名、原子名与加氢数）。移植后三个都是空 vector，
+// ADD-H 走到 add_hydrogen_atoms.cpp:307 `afn[j] == ...` 即空 vector 越界，
+// 在 std::string 比较里解引用空 _Myfirst 崩溃。这里按 Fortran data 语句补全。
+std::vector<std::string> afn = {
+    "",    "GLY", "ALA", "SER", "CYS", "VAL", "THR", "ILE", "PRO", "MET",
+    "ASP", "ASN", "LEU", "LYS", "GLU", "GLN", "ARG", "HIS", "PHE", "TYR", "TRP"};
+std::vector<std::vector<std::string>> atomname(21, std::vector<std::string>(15, "    "));
+std::vector<int> n_add = {0, 4, 5, 6, 6, 7, 7, 8, 7, 8, 8, 8, 8, 9, 9, 9, 11, 10, 11, 12, 14};
+
+// atomname 的内容（Fortran data），行=氨基酸序号，列=该残基第几个重原子
+static const char* const kAtomName[21][15] = {
+    {""},
+    {"", "N  ", "CA ", "C  ", "O  "},                                                     // GLY
+    {"", "N  ", "CA ", "C  ", "O  ", "CB "},                                              // ALA
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "OG "},                                       // SER
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "SG "},                                       // CYS
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG1", "CG2"},                                // VAL
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "OG1", "CG2"},                                // THR
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG1", "CG2", "CD1"},                         // ILE
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "CD "},                                // PRO
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "SD ", "CE "},                         // MET
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "OD1", "OD2"},                         // ASP
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "OD1", "ND2"},                         // ASN
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "CD1", "CD2"},                         // LEU
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "CD ", "CE ", "NZ "},                  // LYS
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "CD ", "OE1", "OE2"},                  // GLU
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "CD ", "OE1", "NE2"},                  // GLN
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "CD ", "NE ", "CZ ", "NH1", "NH2"},    // ARG
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "ND1", "CD2", "CE1", "NE2"},           // HIS
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "CD1", "CD2", "CE1", "CE2", "CZ "},    // PHE
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "CD1", "CD2", "CE1", "CE2", "CZ ", "OH "},              // TYR
+    {"", "N  ", "CA ", "C  ", "O  ", "CB ", "CG ", "CD1", "CD2", "NE1", "CE2", "CE3", "CZ2", "CZ3", "CH2"} // TRP
+};
+
+namespace {
+// 用上面的 data 表填 atomname（进程启动时一次）。
+struct AtomNameInit {
+    AtomNameInit() {
+        for (int i = 1; i <= 20; ++i)
+            for (int k = 1; k <= n_add[i] && k <= 14; ++k)
+                atomname[i][k] = kAtomName[i][k];
+    }
+} g_atomname_init;
+}  // namespace
 bool lijbo = false;
 std::vector<std::vector<int>> nijbo;
 bool direct = false;
@@ -28,19 +70,27 @@ int jatom = 0;
 int iatom = 0;
 int loop = 1;
 int mxeno = 0;
-std::vector<std::string> txeno;
-std::vector<std::vector<int>> nxeno;
-std::vector<std::string> allres;
-int maxres = 0;
-std::vector<std::vector<int>> bbone;
-std::vector<std::vector<double>> angles;
-std::vector<std::string> allr;
+// 【修复12】残基相关的这些数组在 Fortran 里是模块静态量（固定尺寸，加载器
+// 零初始化），移植成 vector 后全项目没有任何分配点。ADD-H 会强制走
+// geochk 的残基识别分支（lres），第一条语句 `angles[i].assign(4,0)` 就
+// 命中空 vector 的 _Myfirst=nullptr，直接 0xC0000005。这里按 Fortran 尺寸
+// 在定义处一次性分配（1-based，预留 0 槽）：
+//   txeno(11)*40, nxeno(4,11), allres(-999:9999)*4, maxres=9999,
+//   bbone(3,-20:9999), angles(3,9999)【移植为转置：angles[res][1..3]】,
+//   allr(-999:9999), res_start(9999), start_res(100), tyres(23)*3, tyr(23)
+std::vector<std::string> txeno(12, std::string(40, ' '));
+std::vector<std::vector<int>> nxeno(5, std::vector<int>(12, 0));
+std::vector<std::string> allres(10000, "    ");
+int maxres = 9999;
+std::vector<std::vector<int>> bbone(4, std::vector<int>(10001, 0));
+std::vector<std::vector<double>> angles(10000, std::vector<double>(4, 0.0));
+std::vector<std::string> allr(10000, " ");
 std::vector<int> ions;
-std::vector<int> res_start;
-std::vector<int> start_res;
+std::vector<int> res_start(10000, 0);
+std::vector<int> start_res(101, 0);
 std::vector<int> at_res;
-std::vector<std::string> tyres;
-std::vector<std::string> tyr;
+std::vector<std::string> tyres(24, "   ");
+std::vector<std::string> tyr(24, " ");
 int size_mres = 23;
 bool odd_h = false;
 std::vector<int> iorbs;

@@ -32,7 +32,7 @@ std::vector<int> nb, nc;
 std::vector<int> nfirst;
 std::vector<double> uspd; // one-electron integrals (hcore.F90)
 std::vector<int> nlast;
-std::vector<int> breaks;
+std::vector<int> breaks(401, 0);   // 【修复10】Fortran breaks(400)，1-based，见下方 break_coords 说明
 std::vector<std::vector<int>> ibonds;
 std::vector<std::vector<int>> lopt;
 std::vector<std::vector<int>> loc;
@@ -43,7 +43,12 @@ std::vector<std::vector<double>> geo;
 std::vector<std::vector<double>> coorda;
 std::vector<std::vector<double>> geoa;
 std::vector<std::vector<double>> fcint;
-std::vector<std::vector<double>> break_coords;
+// 【修复10】Fortran 里 breaks(400) 与 break_coords(3,400) 是静态 common 块，
+// 由加载器零初始化、始终存在。移植成 vector 后全项目没有任何分配点，
+// 于是 reset_breaks / geochk / getpdb 对它们的每次读写都是空 vector 越界：
+// 读 -> 解引用空 _Myfirst 直接 0xC0000005（ADD-H 崩溃即此处），
+// 写 -> 静默堆破坏。这里按 Fortran 尺寸在定义处一次性分配（1-based，留 0 槽）。
+std::vector<std::vector<double>> break_coords(3, std::vector<double>(401, 0.0));
 std::vector<char> l_atom;
 std::vector<double> hesinv;
 std::vector<double> profil;
