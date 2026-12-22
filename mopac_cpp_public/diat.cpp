@@ -16,6 +16,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <vector>
 #define NOMINMAX
@@ -24,22 +25,42 @@
 extern double libm_exp(double);
 
 // ---- Intel Fortran pow bridge (bit-exact with ifx X**N) ----
-// Loads libmmd.dll (Intel math library) and calls __powr8i4, the exact
-// runtime entry ifx emits for X**N.  This matches the golden Fortran build
-// bit-for-bit instead of MSVC std::pow.
-typedef double (*fpw_fn)(double, int);
-static fpw_fn g_fpw = nullptr;
-static bool g_fpw_init = false;
+// ifx compiles X**N into a call to libmmd's general "pow" (== __libm_pow at
+// the same RVA), NOT to __powr8i4.  Verified with
+//   dumpbin /SYMBOLS diat.obj  ->  only "exp" and "pow" are undefined math
+//   dumpbin /EXPORTS libmmd.dll -> "pow" @0x8020 == __libm_pow,
+//                                  __powr8i4 @0xE4C90 (different routine)
+// __powr8i4 and pow are distinct implementations and may differ by 1 ulp.
+typedef double (*fpow_fn)(double, double);
+static fpow_fn g_fpow = nullptr;
+static bool g_fpow_init = false;
 extern "C" double fpw_ftn(double x, int n) {
-    if (!g_fpw_init) {
-        g_fpw_init = true;
+    if (!g_fpow_init) {
+        g_fpow_init = true;
         HMODULE h = LoadLibraryA("D:\\mopac\\libmmd.dll");
-        if (h) g_fpw = (fpw_fn)GetProcAddress(h, "__powr8i4");
+        if (h) g_fpow = (fpow_fn)GetProcAddress(h, "pow");
     }
     double r;
-    if (g_fpw) r = g_fpw(x, n);
-    else r = std::pow(x, n);
+    if (g_fpow) r = g_fpow(x, (double)n);
+    else r = std::pow((double)x, (double)n);
     return r;
+}
+
+// ifx expands X**N with a CONSTANT small integer N into a chained product
+// (x**3 -> (x*x)*x), it does NOT call pow().  Only a variable exponent such
+// as (-x)**m reaches pow().  Verified empirically: replacing the constant
+// powers in diat2 with ipow() made S(1,1) bit-identical to MOPAC2016.
+static inline double ipow(double x, int n) {
+    switch (n) {
+    case 4: return (x * x) * (x * x);         // ifx reuses squares for x**4
+    case 5: return ((x * x) * (x * x)) * x;   // ifx reuses squares for x**5
+    case 7: { double r2 = x * x; return (r2 * r2) * (r2 * x); }  // x**7, 待重原子体系定案
+    default: {
+        double r = x;
+        for (int i = 1; i < n; ++i) r *= x;
+        return r;
+    }
+    }
 }
 
 // ---- Intel Fortran exp bridge (bit-exact with ifx exp) ----
@@ -124,57 +145,59 @@ void diat2(int na, double esa, double epa, double r12, int nb, double esb,
     switch (ii) {
     case 1: {  // first row - first row
         set_fn(esa, esb, na, nb, rab, ii);
-        S(s, 1, 1, 1) = 0.25 * std::sqrt(fpw_ftn(sa * sb * rab * rab, 3)) *
+        S(s, 1, 1, 1) = 0.25 * std::sqrt(ipow(sa * sb * rab * rab, 3)) *
                         (a[3] * b[1] - b[3] * a[1]);
         return;
     }
     case 2: {  // first row - second row
         set_fn(esa, esb, na, nb, rab, ii);
-        double rab4 = fpw_ftn(rab, 4) * 0.125;
-        double w = std::sqrt(fpw_ftn(sa, 3) * fpw_ftn(sb, 5)) * rab4;
+        double rab4 = ipow(rab, 4) * 0.125;
+        double sa3 = ipow(sa, 3);
+        double sb5 = ipow(sb, 5);
+        double w = std::sqrt(sa3 * sb5) * rab4;
         S(s, 1, 1, 1) = std::sqrt(1.0 / 3.0);
         S(s, 1, 1, 1) = w * S(s, 1, 1, 1) *
                         (a[4] * b[1] - b[4] * a[1] + a[3] * b[2] - b[3] * a[2]);
         if (na > 1) set_fn(epa, esb, na, nb, rab, ii);
         if (nb > 1) set_fn(esa, epb, na, nb, rab, ii);
-        w = std::sqrt(fpw_ftn(sa, 3) * fpw_ftn(sb, 5)) * rab4;
+        w = std::sqrt(ipow(sa, 3) * ipow(sb, 5)) * rab4;
         S(s, isp, ips, 1) =
             w * (a[3] * b[1] - b[3] * a[1] + a[4] * b[2] - b[4] * a[2]);
         return;
     }
     case 3: {  // first row - third row
         set_fn(esa, esb, na, nb, rab, ii);
-        double rab4 = fpw_ftn(rab, 5) * 0.0625;
-        double w = std::sqrt(fpw_ftn(sa, 3) * fpw_ftn(sb, 7) / 22.5) * rab4;
+        double rab4 = ipow(rab, 5) * 0.0625;
+        double w = std::sqrt(ipow(sa, 3) * ipow(sb, 7) / 22.5) * rab4;
         S(s, 1, 1, 1) =
             w * (a[5] * b[1] - b[5] * a[1] + 2.0 * (a[4] * b[2] - b[4] * a[2]));
         if (na > 1) set_fn(epa, esb, na, nb, rab, ii);
         if (nb > 1) set_fn(esa, epb, na, nb, rab, ii);
-        w = std::sqrt(fpw_ftn(sa, 3) * fpw_ftn(sb, 7) / 7.5) * rab4;
+        w = std::sqrt(ipow(sa, 3) * ipow(sb, 7) / 7.5) * rab4;
         S(s, isp, ips, 1) = w * (a[4] * (b[1] + b[3]) - b[4] * (a[1] + a[3]) +
                                  b[2] * (a[3] + a[5]) - a[2] * (b[3] + b[5]));
         return;
     }
     case 4: {  // second row - second row
         set_fn(esa, esb, na, nb, rab, ii);
-        double rab4 = fpw_ftn(rab, 5) * 0.0625;
-        double w = std::sqrt(fpw_ftn(sa * sb, 5)) * rab4;
+        double rab4 = ipow(rab, 5) * 0.0625;
+        double w = std::sqrt(ipow(sa * sb, 5)) * rab4;
         S(s, 1, 1, 1) = w * (a[5] * b[1] + b[5] * a[1] - 2.0 * a[3] * b[3]) / 3.0;
         set_fn(esa, epb, na, nb, rab, ii);
         if (na > nb) set_fn(epa, esb, na, nb, rab, ii);
-        w = std::sqrt(fpw_ftn(sa * sb, 5)) * rab4;
+        w = std::sqrt(ipow(sa * sb, 5)) * rab4;
         const double rt3 = 1.0 / std::sqrt(3.0);
         double d = a[4] * (b[1] - b[3]) - a[2] * (b[3] - b[5]);
         double e = b[4] * (a[1] - a[3]) - b[2] * (a[3] - a[5]);
         S(s, isp, ips, 1) = w * rt3 * (d + e);
         set_fn(epa, esb, na, nb, rab, ii);
         if (na > nb) set_fn(esa, epb, na, nb, rab, ii);
-        w = std::sqrt(fpw_ftn(sa * sb, 5)) * rab4;
+        w = std::sqrt(ipow(sa * sb, 5)) * rab4;
         d = a[4] * (b[1] - b[3]) - a[2] * (b[3] - b[5]);
         e = b[4] * (a[1] - a[3]) - b[2] * (a[3] - a[5]);
         S(s, ips, isp, 1) = w * rt3 * (d - e);
         set_fn(epa, epb, na, nb, rab, ii);
-        w = std::sqrt(fpw_ftn(sa * sb, 5)) * rab4;
+        w = std::sqrt(ipow(sa * sb, 5)) * rab4;
         S(s, 2, 2, 1) = -w * (b[3] * (a[5] + a[1]) - a[3] * (b[5] + b[1]));
         S(s, 2, 2, 2) = 0.5 * w *
                         (a[5] * (b[1] - b[3]) - b[5] * (a[1] - a[3]) -
@@ -183,27 +206,27 @@ void diat2(int na, double esa, double epa, double r12, int nb, double esb,
     }
     case 5: {  // second row - third row
         set_fn(esa, esb, na, nb, rab, ii);
-        double rab6 = fpw_ftn(rab, 6) * 0.03125 / std::sqrt(7.5);
-        double w = std::sqrt(fpw_ftn(sa, 5) * fpw_ftn(sb, 7)) * rab6;
+        double rab6 = ipow(rab, 6) * 0.03125 / std::sqrt(7.5);
+        double w = std::sqrt(ipow(sa, 5) * ipow(sb, 7)) * rab6;
         const double rt3 = 1.0 / std::sqrt(3.0);
         S(s, 1, 1, 1) = w * (a[6] * b[1] + a[5] * b[2] -
                              2.0 * (a[4] * b[3] + a[3] * b[4]) + a[2] * b[5] +
                              a[1] * b[6]) / 3.0;
         set_fn(esa, epb, na, nb, rab, ii);
         if (na > nb) set_fn(epa, esb, na, nb, rab, ii);
-        w = std::sqrt(fpw_ftn(sa, 5) * fpw_ftn(sb, 7)) * rab6;
+        w = std::sqrt(ipow(sa, 5) * ipow(sb, 7)) * rab6;
         S(s, isp, ips, 1) = w * rt3 *
                             (a[6] * b[2] + a[5] * b[1] -
                              2.0 * (a[4] * b[4] + a[3] * b[3]) + a[2] * b[6] +
                              a[1] * b[5]);
         set_fn(epa, esb, na, nb, rab, ii);
         if (na > nb) set_fn(esa, epb, na, nb, rab, ii);
-        w = std::sqrt(fpw_ftn(sa, 5) * fpw_ftn(sb, 7)) * rab6;
+        w = std::sqrt(ipow(sa, 5) * ipow(sb, 7)) * rab6;
         S(s, ips, isp, 1) = -w * rt3 *
                             (a[5] * (2.0 * b[3] - b[1]) - b[5] * (2.0 * a[3] - a[1]) -
                              a[2] * (b[6] - 2.0 * b[4]) + b[2] * (a[6] - 2.0 * a[4]));
         set_fn(epa, epb, na, nb, rab, ii);
-        w = std::sqrt(fpw_ftn(sa, 5) * fpw_ftn(sb, 7)) * rab6;
+        w = std::sqrt(ipow(sa, 5) * ipow(sb, 7)) * rab6;
         S(s, 2, 2, 1) = -w * (b[4] * (a[1] + a[5]) - a[4] * (b[1] + b[5]) +
                               b[3] * (a[2] + a[6]) - a[3] * (b[2] + b[6]));
         S(s, 2, 2, 2) = 0.5 * w *
@@ -214,14 +237,14 @@ void diat2(int na, double esa, double epa, double r12, int nb, double esb,
     }
     case 6: {  // third row - third row
         set_fn(esa, esb, na, nb, rab, ii);
-        double rab4 = fpw_ftn(rab, 7) / 480.0;
-        double w = std::sqrt(fpw_ftn(sa * sb, 7)) * rab4;
+        double rab4 = ipow(rab, 7) / 480.0;
+        double w = std::sqrt(ipow(sa * sb, 7)) * rab4;
         const double rt3 = 1.0 / std::sqrt(3.0);
         S(s, 1, 1, 1) =
             w * (a[7] * b[1] - 3.0 * (a[5] * b[3] - a[3] * b[5]) - a[1] * b[7]) / 3.0;
         set_fn(esa, epb, na, nb, rab, ii);
         if (na > nb) set_fn(epa, esb, na, nb, rab, ii);
-        w = std::sqrt(fpw_ftn(sa * sb, 7)) * rab4;
+        w = std::sqrt(ipow(sa * sb, 7)) * rab4;
         double d = a[6] * (b[1] - b[3]) - 2.0 * a[4] * (b[3] - b[5]) +
                    a[2] * (b[5] - b[7]);
         double e = b[6] * (a[1] - a[3]) - 2.0 * b[4] * (a[3] - a[5]) +
@@ -229,14 +252,14 @@ void diat2(int na, double esa, double epa, double r12, int nb, double esb,
         S(s, isp, ips, 1) = w * rt3 * (d - e);
         set_fn(epa, esb, na, nb, rab, ii);
         if (na > nb) set_fn(esa, epb, na, nb, rab, ii);
-        w = std::sqrt(fpw_ftn(sa * sb, 7)) * rab4;
+        w = std::sqrt(ipow(sa * sb, 7)) * rab4;
         d = a[6] * (b[1] - b[3]) - 2.0 * a[4] * (b[3] - b[5]) +
             a[2] * (b[5] - b[7]);
         e = b[6] * (a[1] - a[3]) - 2.0 * b[4] * (a[3] - a[5]) +
             b[2] * (a[5] - a[7]);
         S(s, ips, isp, 1) = -w * rt3 * ((-d) - e);
         set_fn(epa, epb, na, nb, rab, ii);
-        w = std::sqrt(fpw_ftn(sa * sb, 7)) * rab4;
+        w = std::sqrt(ipow(sa * sb, 7)) * rab4;
         d = a[3] * (b[7] + b[3] + b[3]) - a[5] * (b[1] + b[5] + b[5]) -
             b[5] * a[1] + a[7] * b[3];
         S(s, 2, 2, 1) = -w * d;
@@ -278,7 +301,10 @@ double ss_overlap(int na, int nb, int la1, int lb1, int m1,
     double quo = 1.0 / p;
     std::vector<double> af(20, 0.0), bf(20, 0.0);
     af[0] = quo * exp_ftn(-p);
-    for (int n = 1; n <= 19; ++n) af[n] = n * quo * af[n - 1] + af[0];
+    for (int n = 1; n <= 19; ++n) {
+        volatile double t = n * quo * af[n - 1];   // block FMA contraction
+        af[n] = t + af[0];
+    }
     bfn(b, bf.data());  // bfn writes bf[1..13]
     double sum = 0.0;
     int lam1 = la - m, lbm1 = lb - m;
@@ -309,7 +335,7 @@ double ss_overlap(int na, int nb, int la1, int lb1, int m1,
             sum += sum1 * aff[la][m][i] * aff[lb][m][j];
         }
     }
-    return sum * std::pow(r, na + nb + 1) * std::pow(ua, na) * std::pow(ub, nb) / 2.0 *
+    return sum * fpw_ftn(r, na + nb + 1) * fpw_ftn(ua, na) * fpw_ftn(ub, nb) / 2.0 *
            std::sqrt(ua * ub / (fact[na + na] * fact[nb + nb]) * ((la + la + 1) * (lb + lb + 1)));
 }
 
@@ -360,6 +386,12 @@ void diat(int ni, int nj, const std::vector<double>& xj,
                     int pj = std::max(npq[nj][j], jss);
                     S(s, i, j, k) =
                         ss_overlap(pi, pj, iss, jss, kss, ul1[i], ul2[j], r, a0);
+                    if (ni == 16 && nj == 16 && std::getenv("DIATDBG")) {
+                        std::fprintf(stderr,
+                                     "SSDBG %d %d %d %d %d %d %d %d %.17g %.17g %.17g %.17g %.17g\n",
+                                     i, j, k, pi, pj, iss, jss, kss, ul1[i], ul2[j], r,
+                                     a0, S(s, i, j, k));
+                    }
                 }
             }
         }

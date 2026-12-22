@@ -36,6 +36,21 @@ using namespace chanel_C;
 using namespace molkst_C;
 
 int main(int argc, char** argv) {
+    // ----------------------------------------------------------------
+    // MKL threading default.
+    // A single thread is the only setting that reproduces the official
+    // mkl_sequential Fortran build bit for bit, so it is the default.
+    // The user may opt into parallelism through MKL_NUM_THREADS,
+    // OMP_NUM_THREADS or the THREADS= keyword (resolved in run_mopac,
+    // which re-exports this variable before the first MKL call).
+    // mkl_set_num_threads() itself cannot be used: libiomp5md clashes with
+    // the MSVC /openmp (vcomp140) runtime already loaded in this process,
+    // and calling into it crashes with an access violation.
+    // ----------------------------------------------------------------
+    if (std::getenv("MKL_NUM_THREADS") == nullptr &&
+        std::getenv("OMP_NUM_THREADS") == nullptr) {
+        _putenv_s("MKL_NUM_THREADS", "1");
+    }
     gui = false;
     iw0 = 0;
 

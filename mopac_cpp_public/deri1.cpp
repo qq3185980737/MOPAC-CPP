@@ -32,7 +32,9 @@
 #include "deri1.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <string>
 #include <vector>
 
@@ -83,6 +85,17 @@ void deri1(int number, double& grad,
 
     // 2-point finite difference for the integral derivatives: stored in
     // hmat (1-electron) and wmat (2-electron), without dividing by step.
+    static const bool _dprof = std::getenv("DERIPROF") != nullptr;
+    static long long _t_dh = 0, _t_df = 0, _t_he = 0, _t_mo = 0,
+                     _t_dij = 0, _t_ci = 0, _t_all = 0, _n = 0;
+    long long _c0 = 0;
+    auto _us = []() {
+        return (long long)std::chrono::duration_cast<std::chrono::microseconds>(
+                   std::chrono::steady_clock::now().time_since_epoch())
+            .count();
+    };
+    long long _c1 = 0;
+    if (_dprof) { _c0 = _us(); }
     int nati = (number - 1) / 3 + 1;
     int natx = number - 3 * (nati - 1);
     std::vector<double> coord_flat(3 * numat + 1);
@@ -93,15 +106,18 @@ void deri1(int number, double& grad,
     dhcore(coord_flat.data(), hmat.data(), wmat.data(), enucl2, nati, natx,
            step);
     step = 0.5 / step;
+    if (_dprof) { _t_dh += _us() - _c0; _c1 = _us(); }
 
     // Non-relaxed Fock matrix derivative in AO basis, divided by step.
     for (int i = 1; i <= mpack; ++i) fmat[i] = hmat[i];
     dfock2(fmat.data(), p.data(), pa.data(), wmat.data(), numat,
            nfirst.data(), nlast.data(), nati);
+    if (_dprof) { _t_df += _us() - _c1; _c1 = _us(); }
 
     // Derivative of the SCF-only energy (before CI correction).
     grad = (helect(norbs, p.data(), hmat.data(), fmat.data()) + enucl2) *
            step;
+    if (_dprof) { _t_he += _us() - _c1; _c1 = _us(); }
     for (int i = 1; i <= mpack; ++i) fmat[i] *= step;
 
     // Column-major flat MO coefficients: c(ip,i) -> cflat[(i-1)*norbs+ip].
@@ -186,15 +202,18 @@ void deri1(int number, double& grad,
         for (int i = 1; i <= nmos; ++i)
             cv[ip - 1][i - 1] = c[ip][nelec + i];
     dijkl1(cv, norbs, nati, wmat, fmat, hmat, fmat, xy);
+    if (_dprof) { _t_mo += _us() - _c1; _c1 = _us(); }
     // xy is indexed by the F90 column-major linear index minus one
     // (physical element 0 == xy(1,1,1,1)); scale the whole active block.
     for (int i = 0; i < nmos * nmos * nmos * nmos; ++i) xy[i] *= step;
+    if (_dprof) { _t_dij += _us() - _c1; _c1 = _us(); }
 
     // Build the CI matrix derivative, stored in wmat. eigs starts at the
     // Fortran element lcut (fd is 1-based-padding), so pass offset lcut-1.
     double gse = 0.0;
     mecid(&fd[lcut], gse, eigb.data(), wf.data(), xy.data());
     mecih(wf.data(), wmat.data(), nmos, &lab, xy.data());
+    if (_dprof) { _t_ci += _us() - _c1; _c1 = _us(); }
 
     // Non-relaxed CI contribution to the energy derivative. vectci is
     // 1-based-padding: state i starts at Fortran element j=(i-1)*lab+1.
@@ -215,4 +234,12 @@ void deri1(int number, double& grad,
     for (int i = 1; i <= norbs; ++i)
         for (int j = 1; j <= norbs; ++j)
             work[i][j] = wf[(j - 1) * norbs + i];
+    if (_dprof) {
+        _t_all += _us() - _c0;
+        ++_n;
+        std::fprintf(stderr,
+                     "DERIPROF n=%lld dh=%lld df=%lld he=%lld mo=%lld "
+                     "dij=%lld ci=%lld all=%lld\n",
+                     _n, _t_dh, _t_df, _t_he, _t_mo, _t_dij, _t_ci, _t_all);
+    }
 }

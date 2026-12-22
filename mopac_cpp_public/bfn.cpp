@@ -20,6 +20,11 @@
 
 #include "overlaps_C.h"
 
+// Intel math-library bridges: ifx emits libmmd "pow" for (-x)**m and
+// libmmd "exp" for exp(x); MSVC std::pow / std::exp differ by ~1 ulp.
+extern "C" double fpw_ftn(double, int);
+extern "C" double exp_ftn(double);
+
 void bfn(double x, double bf[14]) {
     int k = 12, io = 0;
     double absx = std::fabs(x);
@@ -45,7 +50,7 @@ void bfn(double x, double bf[14]) {
             double y = 0.0;
             for (int m = io; m <= last; ++m) {
                 double xf = (m != 0) ? overlaps_C::fact[m] : 1.0;
-                y += std::pow(-x, m) * (2 * ((m + i + 1) % 2)) / (xf * (m + i + 1));
+                y += fpw_ftn(-x, m) * (2 * ((m + i + 1) % 2)) / (xf * (m + i + 1));
             }
             bf[i + 1] = y;
         }
@@ -53,7 +58,7 @@ void bfn(double x, double bf[14]) {
     }
 
     // |x| > 3: recurrence from exp
-    double expx = std::exp(x);
+    double expx = exp_ftn(x);
     double expmx = 1.0 / expx;
     bf[1] = (expx - expmx) / x;
     for (int i = 1; i <= k; ++i) {

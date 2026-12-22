@@ -275,6 +275,15 @@ void hcore() {
                             double xi3c[3] = {coord[0][i], coord[1][i], coord[2][i]};
                 double xj3c[3] = {coord[0][j], coord[1][j], coord[2][j]};
                 rotate(ni, nj, xi3c, xj3c, &w[kr], kr, e1b, e2a, enuc);
+                if ((ni == 16 || nj == 16) && std::getenv("DIATDBG")) {
+                    for (int q = 0; q < 45; ++q) {
+                        unsigned long long qh;
+                        std::memcpy(&qh, &e1b[q], 8);
+                        std::fprintf(stderr, "E1B %d %d %d %016llx\n", ni, nj, q + 1, qh);
+                        std::memcpy(&qh, &e2a[q], 8);
+                        std::fprintf(stderr, "E2A %d %d %d %016llx\n", ni, nj, q + 1, qh);
+                    }
+                }
                         } else {
                 int kro = kr;
                 double wjd[2025], wkd[2025];

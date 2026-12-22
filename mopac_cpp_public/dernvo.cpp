@@ -83,10 +83,11 @@ void dernvo() {
     for (int ii = 1; ii <= 3; ++ii) nbovec[ii] = nbo[ii];
     deri0(eigs, norbs, scalar, diag, fract, nbovec);
 
-    // eigbb: scratch area for deri2 (F90 eigbb(nmos*norbs*20)).
-    std::vector<std::vector<double>> eigbb(
-        std::max(1, nmos * norbs * 20),
-        std::vector<double>(std::max(1, ninear) + 1, 0.0));
+    // eigbb: scratch area for deri2 (F90 eigbb(nmos*norbs*20), 1-D).
+    // 【修复3】原译把 Fortran 的一维 scratch 写成 [nmos*norbs*20][ninear+1]
+    // 的二维 vector，约 2.9e2 MB 且每次调用做 ~3e5 次堆分配；本实现的 deri2
+    // 不接收该参数，故此缓冲区实际未被使用。保留一维等价语义，避免巨量分配。
+    std::vector<double> eigbb((size_t)nmos * norbs * 20 + 1, 0.0);
     double sum = 0.0;
     bool relaxd = false;
     if (gnorm < 1.0 || dcar) {

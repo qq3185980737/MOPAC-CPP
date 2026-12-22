@@ -78,6 +78,11 @@ extern void den_in_out(int);
 
 static void md_stop_set() { md_C::md_stop = true; }
 
+// 【修复8】CXXF（niter==1 时 dump 整条 F 向量）原来是无条件执行：每个 SCF
+// cycle 写约 1210 行到 stderr，EF 全程 45 万行、45 万次无缓冲 write，
+// 实测占总耗时相当可观。改为环境变量 CXXF 控制，默认关闭。
+static const bool kDbgCXXF = std::getenv("CXXF") != nullptr;
+
 // globals from common_arrays_C / molkst_C (via using)
 namespace common_arrays_C {
 extern std::vector<double> f,fb,h,p,pa,pb,eigs,eigb,w,wk,pdiag;
@@ -479,6 +484,8 @@ L320:
         else      fock2(f,p,pa,w,w,w,numat,nfirst,nlast,2);
         _tf2 += std::chrono::duration_cast<std::chrono::microseconds>(
                     std::chrono::steady_clock::now() - _b0).count();
+    }
+    if (niter == 1 && kDbgCXXF) {
     }
     if (diis_on && !getout) {
 

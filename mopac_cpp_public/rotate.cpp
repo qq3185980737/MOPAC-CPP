@@ -34,11 +34,13 @@ void rotate(int ni, int nj, const double* xi, const double* xj,
     double rijx = std::sqrt(rij);
     rij = rijx;
     int li = natorb[ni], lj = natorb[nj];
-    double w0[2026] = {};
+    // 【修复9】原来每次调用（EF 梯度全程 44.6 万次）都在栈上建一个
+    // double w0[2026] = {} 全量清零（16 KB），而随后只是把 w0[k-1] 原样
+    // 拷回 w[k-1]（索引完全相同），等于纯粹的中转缓冲。累计无效清零约
+    // 7.9 GB。这里直接把调用方的 w 传给 rotatd_，与 Fortran 传实参 w 一致。
     int k0 = kr;              // hcore passes the absolute kr position; keep it
     int kr2 = 1;              // rotatd_ advances from 1 (relative segment length)
-    rotatd_(&ni, &nj, xi, xj, w0, &kr2, &enuc);
-    for (int k = 1; k < kr2; ++k) w[k-1] = w0[k-1];   // w[0..] = global w[k0..k0+len-1]
+    rotatd_(&ni, &nj, xi, xj, w, &kr2, &enuc);
     kr = k0 + (kr2 - 1);      // absolute advance by segment length
 
     double en[171] = {};

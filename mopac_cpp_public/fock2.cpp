@@ -17,15 +17,24 @@
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <vector>
 #include "molkst_C.h"
 #include "cosmo.h"
 #include "cosmo_C.h"
 #include "jab.h"
 #include "kab.h"
+#include "common_arrays_C.h"
 
 
 namespace {
+
+// 【修复7】把三处调试开关的环境查询提到进程级一次性读取。原来 F7SUM /
+// CXXWH / F7TRACE 的 getenv 位于 fock2 的原子对循环/每次调用路径上，
+// EF 梯度阶段被触发数百万次，单次 getenv 约 1 us 量级。
+const bool kDbgF7SUM = std::getenv("F7SUM") != nullptr;
+const bool kDbgCXXWH = std::getenv("CXXWH") != nullptr;
+const bool kDbgF7TRACE = std::getenv("F7TRACE") != nullptr;
 
 // thread_local: the derivative path (dcart) calls fock2 concurrently from
 // multiple OpenMP threads; each thread keeps its own lookup tables, one-time
@@ -127,9 +136,12 @@ void fock1dorbs(std::vector<double>& f, const std::vector<double>& ptot,
                 const std::vector<double>& pa, int mpack,
                 const std::vector<double>& w,
                 int& kr, int ia, int ib, int ilim) {
-    // F90: w is a (ilim, ilim) array in column-major order; the caller passes
-    // the base (or a kk+1 slice) of the packed w storage.  Index (ijw, klw)
-    // maps to w[ijw + (klw-1)*ilim] with 1-based addressing.
+    // F90 declares w(ilim,ilim) but indexes it as w(ijw,klw) with packed
+    // ijw/klw up to ilim*(ilim+1)/2, i.e. it reads w(kk+1) in column-major
+    // order with a stride of ilim, running past the ilim*ilim window into
+    // the neighbouring integral blocks.  Reproduce that exact addressing on
+    // the full global w array; do not copy a small window.
+    int kk = kr;
     for (int i = ia; i <= ib; ++i) {
         int iw = i - ia + 1;
         for (int j = ia; j <= i; ++j) {
@@ -149,9 +161,13 @@ void fock1dorbs(std::vector<double>& f, const std::vector<double>& ptot,
                     int ikw = (im * (im - 1)) / 2 + jm;
                     im = std::max(lw, iw); jm = std::min(lw, iw);
                     int jlw = (im * (im - 1)) / 2 + jm;
-                    sum = sum + ptot[ijp] * w[ijw + (klw - 1) * ilim] -
-                           pa[ijp] * w[ikw + (jlw - 1) * ilim];
+                    sum = sum + ptot[ijp] * w[kk + ijw + (klw - 1) * ilim] -
+                           pa[ijp] * w[kk + ikw + (jlw - 1) * ilim];
                 }
+            }
+            if (i == 4 && j == 1 && kDbgF7SUM) {
+                unsigned long long qh; std::memcpy(&qh, &sum, 8);
+                std::fprintf(stderr, "F7SUM %016llx\n", qh);
             }
             f[ij] += sum;
         }
@@ -561,22 +577,38 @@ void fock2(std::vector<double>& f, const std::vector<double>& ptot,
         return;
     }
 #endif
+        static int once_f7in = 0;
+        if (mode == 2 && !deriv && std::getenv("WDEP") && once_f7in++ == 0) {
+            for (int qw = 1; qw <= mpack; ++qw) {
+                unsigned long long qh; double qd = common_arrays_C::h[qw];
+                std::memcpy(&qh, &qd, 8);
+                std::fprintf(stderr, "F7IN %d %016llx\n", qw, qh);
+            }
+        }
     for (int ii = 1; ii <= numat; ++ii) {
         int ia = nfirst[ii];
         int ib = nlast[ii];
         int iminus = deriv ? ii - 1 : ii - ione;
-        for (int jj = 1; jj <= iminus; ++jj)
+        for (int jj = 1; jj <= iminus; ++jj) {
             work_pair(ii, jj, kk, f);
+            if (ii == 2 && jj == 1 && kDbgCXXWH) {
+                for (int qw = 0; qw < 10; ++qw) {
+                    unsigned long long qh; double qd = w[qw];
+                    std::memcpy(&qh, &qd, 8);
+                    std::fprintf(stderr, "CXXWH %d %016llx\n", qw, qh);
+                }
+            }
+        }
         if (mode == 2) {
             int ilim = ((ib - ia + 1) * (ib - ia + 2)) / 2;
-            static thread_local std::vector<double> wsub;  // per-thread reuse
-            if (wsub.size() < static_cast<size_t>(ilim) * ilim + 1)
-                wsub.assign(static_cast<size_t>(ilim) * ilim + 1, 0.0);
-            // F90 passes w(kk+1) as the (ilim,ilim) block in column-major order.
-            for (int b = 1; b <= ilim; ++b)
-                for (int a = 1; a <= ilim; ++a)
-                    wsub[a + (b - 1) * ilim] = w[kk + (a - 1) + (b - 1) * ilim + 1];
-            fock1dorbs(f, ptot, p, molkst_C::mpack, wsub, kk, ia, ib, ilim);
+            fock1dorbs(f, ptot, p, molkst_C::mpack, w, kk, ia, ib, ilim);
+        }
+        if (mode == 2 && !deriv && kDbgF7TRACE) {
+            unsigned long long qh7, qh11;
+            double qd7 = f[7], qd11 = f[11];
+            std::memcpy(&qh7, &qd7, 8);
+            std::memcpy(&qh11, &qd11, 8);
+            std::fprintf(stderr, "F7TRACE %d %016llx %016llx\n", ii, qh7, qh11);
         }
     }
     if (cosmo_C::useps) addfck(const_cast<double*>(ptot.data()), f.data());

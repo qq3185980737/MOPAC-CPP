@@ -279,11 +279,14 @@ void run_mopac() {
       goto LendBody;                  // F90: goto 100
     if (moperr) { st = 2; goto LendBody; }  // F90: goto 101 (finish with TOTAL JOB TIME)
     if (numcal == 1) {
-      // Reference run_mopac.F90 sets num_threads = mkl_get_max_threads(); the
-      // reference exe returns 4 under OMP_NUM_THREADS=4.  Our static-MKL build
-      // currently resolves mkl_get_max_threads() to 1 even with the env set
-      // (OpenMP runtime init quirk), which would pin everything to 1 thread and
-      // change every MKL reduction order.  Read the env directly instead.
+      // Thread count.  Default 1: a single-threaded MKL is the only setting
+      // that reproduces the official mkl_sequential Fortran build bit for bit.
+      // Precedence: THREADS= keyword (capped by physical core count) over
+      // MKL_NUM_THREADS / OMP_NUM_THREADS over the default of 1.
+      // The value is exported through the environment rather than
+      // mkl_set_num_threads, because libiomp5md crashes against the MSVC
+      // /openmp (vcomp140) runtime in this process.  This runs before the
+      // first MKL call, so MKL picks the value up when it initialises.
       num_threads = 1;
       const char* en = std::getenv("OMP_NUM_THREADS");
       if (en) { int v = std::atoi(en); if (v >= 1) num_threads = v; }
@@ -293,9 +296,19 @@ void run_mopac() {
       i = static_cast<int>(keywrd.find(" THREADS"));
       if (i > 0) {
         i = static_cast<int>(std::lround(reada(keywrd, i)));
-        num_threads = std::min(std::max(1, i), num_threads);
+        int cap = mkl_get_max_threads();
+        if (cap < 1) cap = 1;
+        num_threads = std::min(std::max(1, i), cap);
       }
-      mkl_set_num_threads(num_threads);
+      _putenv_s("MKL_NUM_THREADS", std::to_string(num_threads).c_str());
+      if (num_threads > 1) {
+        std::fprintf(stderr,
+            "\n ** WARNING: running with %d MKL threads. Multi-threaded MKL\n"
+            " ** reorders floating-point reductions, so results are NOT\n"
+            " ** bit-identical to the official single-threaded MOPAC 2016 build\n"
+            " ** (about 1 ULP drift in eigenvalues, different SCF paths).\n\n",
+            num_threads);
+      }
       // (F90 #if GPU block not translated.)
     }
     if (!gui && numcal == 1 && natoms == 0) {

@@ -30,6 +30,8 @@ void Locate_TS_for_Proteins();
 void Refine_TS_for_Proteins();
 
 // MKL thread control (real MOPAC calls MKL; minimal stand-in here).
+// The effective thread count is fixed through MKL_NUM_THREADS at startup;
+// see ensure_default_mkl_threads in main.cpp.
 int mkl_get_max_threads();
 void mkl_set_num_threads(int n);
 

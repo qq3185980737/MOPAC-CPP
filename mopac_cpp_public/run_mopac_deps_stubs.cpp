@@ -29,10 +29,19 @@
 #include "run_mopac_deps_stubs.h"
 
 #include <string>
+#include <thread>
 #include <vector>
 
-// Real MOPAC uses MKL; minimal stand-in returns 1 thread.
-int mkl_get_max_threads() { return 1; }
+// MKL thread control is handled by setting MKL_NUM_THREADS in the process
+// environment before MKL initialises (see run_mopac.cpp).  Calling the real
+// mkl_set_num_threads here crashes because the Intel OpenMP runtime
+// (libiomp5md) and the MSVC /openmp runtime (vcomp140) cannot coexist in one
+// process.  mkl_get_max_threads() only serves as the physical core-count cap
+// for the THREADS= keyword, so it reports the real core count.
+int mkl_get_max_threads() {
+    unsigned n = std::thread::hardware_concurrency();
+    return n ? static_cast<int>(n) : 1;
+}
 void mkl_set_num_threads(int /*n*/) {}
 
 int msdel = 0;
