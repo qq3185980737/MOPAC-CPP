@@ -1732,6 +1732,19 @@ void ef(std::vector<double>& xparam, double& funct) {
                 for (i = 1; i <= neg; ++i) std::printf("%7.1f", eigval[i]);
                 std::printf("\n");
             }
+            // DSPG experiment (env gate MOPAC_DSPG, off by default):
+            // remove the gradient component inside the degenerate subspace,
+            // g' = g - U_D (U_D^T g), so that fx becomes insensitive to the
+            // arbitrary degenerate basis.  Inserted before fx is formed.
+            if (std::getenv("MOPAC_DSPG")) {
+                for (i = 1; i <= nvar; ++i) {
+                    if (eigval[i] != 0.0) continue;
+                    const double c = ddot(nvar, u.data() + 1 + (i - 1) * nvar,
+                                          1, &grad[1], 1);
+                    for (int r = 1; r <= nvar; ++r)
+                        grad[r] -= c * u[r + (i - 1) * nvar];
+                }
+            }
             // fx = row_i(u) . grad  (official Fortran semantics)
             for (i = 1; i <= nvar; ++i) {
                 fx[i] = ddot(nvar, u.data() + 1 + (i - 1) * nvar, 1,

@@ -205,6 +205,7 @@ void eigenvectors_LAPACK(double* eigenvecs, double* xmat, double* eigvals,
             double v = xmat[k];
             if (i == j) v += (i + 1) * 1.0e-10;  // Fortran i runs 1..ndim
             A[j * ndim + i] = v;                 // column j, row i
+            A[i * ndim + j] = v;                 // mirror: full symmetric matrix like dtpttr
         }
     double* w = sw.data();
     int info = LAPACKE_dsyevd(LAPACK_COL_MAJOR, 'V', 'U', ndim, A,

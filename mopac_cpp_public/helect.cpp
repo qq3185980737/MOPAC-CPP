@@ -1,4 +1,5 @@
 #include <vector>
+#include <cstdlib>
 // helect.cpp
 #include "helect.h"
 
@@ -28,7 +29,15 @@ double helect(int n, const double* p, const double* h, const double* f) {
         if (i == nn) continue;
         if (jj > 0) {
             double s = 0.0;
-            for (int t = 1; t <= jj; ++t) s += p[k+t] * (h[k+t] + f[k+t]);
+            if (std::getenv("HELECT_PAIR")) {
+                int mid = jj / 2;
+                double s1 = 0.0, s2 = 0.0;
+                for (int t = 1; t <= mid; ++t) s1 += p[k+t] * (h[k+t] + f[k+t]);
+                for (int t = mid + 1; t <= jj; ++t) s2 += p[k+t] * (h[k+t] + f[k+t]);
+                s = s1 + s2;
+            } else {
+                for (int t = 1; t <= jj; ++t) s += p[k+t] * (h[k+t] + f[k+t]);
+            }
             ee += s;
             k = jj + k;
         }

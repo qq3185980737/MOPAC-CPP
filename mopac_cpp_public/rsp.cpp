@@ -21,6 +21,7 @@
 #include "rsp.h"
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <vector>
 
 #ifdef MOPAC_USE_MKL
@@ -74,7 +75,7 @@ void rsp(double* a, int n, double* root, double* vect) {
         return;
     }
     for (int i = 0; i < n; ++i) root[i] = w[i];
-#if 0  // CANON-DEG experiment (paper ①, CLOSED 2026-10-06): deterministic
+#if 1  // CANON-DEG experiment — re-enabled 2026-12-22, env gate MOPAC_CANON
     // degenerate-basis canonicalization.  Canonicalization itself is correct
     // (only rewrites degenerate columns; hessc/ec/grad unaffected bit-wise),
     // BUT fx[i] = u-row_i . grad contains components of the degenerate
@@ -105,7 +106,7 @@ void rsp(double* a, int n, double* root, double* vect) {
     // greedy orthonormalization.  Result is continuous in the input (no
     // basis-jump), so two inputs differing by 1 ULP give canonical bases
     // differing continuously, not by arbitrary rotation.
-    {
+    if (std::getenv("MOPAC_CANON")) {
         const double tol = 1.0e-6;
         std::vector<int> deg;
         for (int i = 0; i < n; ++i)
@@ -162,3 +163,4 @@ void rsp(const std::vector<double>& a, int n, std::vector<double>& eig,
          std::vector<double>& pvec) {
     rsp(const_cast<double*>(a.data() + 1), n, eig.data() + 1, pvec.data() + 1);
 }
+

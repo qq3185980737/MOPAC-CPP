@@ -136,6 +136,16 @@ static const bool chnge_env_init = [] {
     }
     force = keywrd.find("PREC") != std::string::npos ||
             keywrd.find("FORCE") != std::string::npos;
+    static bool pmat_done = false;
+    if (!pmat_done && std::getenv("DCART_PMAT")) {
+        pmat_done = true;
+        size_t n = p.size() < 24 ? p.size() : 24;
+        for (size_t q2 = 0; q2 < n; ++q2) {
+            unsigned long long h;
+            std::memcpy(&h, &p[q2], 8);
+            std::fprintf(stderr, "CXXPMAT %016llX\n", h);
+        }
+    }
     const int icuc = (l123 + 1) / 2;
     const int numtot = numat * l123;
     bool refeps = useps;

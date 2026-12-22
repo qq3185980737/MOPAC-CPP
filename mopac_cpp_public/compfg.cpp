@@ -481,7 +481,7 @@ double xfac_value() {
   if (abond > 1e-3) {
     double fff = xfac[ni][nj];
     double scale =
-        2.0 * fff * std::exp(-abond * (r + 0.0003 * r * r * r * r * r * r));
+        2.0 * fff * std::exp(-abond * (r + (double)(float)0.0003 * r * r * r * r * r * r));
     enuclr = enuc * scale;
     scale = 0.0;
     double ax = guess2[ni][1] * std::pow(r - guess3[ni][1], 2);

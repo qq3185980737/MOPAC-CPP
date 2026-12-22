@@ -12,6 +12,9 @@
 // p/pa/pb are passed as 0-based contiguous arrays (dhc.h ABI); internally
 // all packed matrices use the F90 1-based convention via wrapper vectors.
 #include "dhc.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -154,6 +157,12 @@ void dhc(double* p, double* pa, double* pb, double* xi, int* nat, int if_,
         ee = ee + helect(nlast_loc[2], pbv.data(), h.data(), f.data());
     } else {
         ee = ee * 2.0;
+    }
+    if (std::getenv("DHCPART")) {
+        unsigned long long ha, hb;
+        std::memcpy(&ha, &ee, 8);
+        std::memcpy(&hb, &enuclr_loc, 8);
+        std::fprintf(stderr, "DHCPART %016llX %016llX\n", ha, hb);
     }
     dener = ee + enuclr_loc;
 }

@@ -63,8 +63,8 @@ void ccrep(int ni, int nj, double& r, double gab, double& enuclr) {
         double t1 = 0.0;
         if (!molkst_C::method_mndod) {
             if (molkst_C::method_pm6 || molkst_C::method_pm7) {
-                scale = 1.0 + 2.0 * fff * exp_ftn(-abond * (r + 0.0003 * fpw_ftn(r, 6)));
-                t1 = 2.0 * fff * exp_ftn(-abond * (r + 0.0003 * fpw_ftn(r, 6)));
+                scale = 1.0 + 2.0 * fff * exp_ftn(-abond * (r + (double)(float)0.0003 * fpw_ftn(r, 6)));
+                t1 = 2.0 * fff * exp_ftn(-abond * (r + (double)(float)0.0003 * fpw_ftn(r, 6)));
                 int i = std::max(ni, nj);
                 int j = std::min(ni, nj);
                 if (j == 1) {
