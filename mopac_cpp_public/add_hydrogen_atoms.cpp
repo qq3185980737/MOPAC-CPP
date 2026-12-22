@@ -299,7 +299,11 @@ void add_hydrogen_atoms() {
         h_type(22, icc, ionized, nH, nb_icc, nc_icc, nd_icc, bond_length, angle,
                dihedral, internal_dihedral, hybrid, metals, nmetals);
     }
-    for (icc = 1; icc <= mk::numat; ++icc) {
+    // 【修复14】Fortran `do icc = 1, numat` 的上界在进入循环时求值一次，固定为
+    // 加氢前的重原子数。C++ 若直接写 icc <= mk::numat，则 add_a_*_hydrogen_atom
+    // 递增 numat 后循环会继续处理刚加入的氢原子，导致无限加氢 + 堆破坏。
+    const int numat_hv = mk::numat;
+    for (icc = 1; icc <= numat_hv; ++icc) {
         bond_length = 0.0;
         angle = 0.0;
         j = 1;

@@ -40,8 +40,20 @@ void set_up_dentate() {
   double rmin, safety;
   double coord1[3];
 
-  nbonds.assign(numat + 1, 0);
-  ibonds.assign(16, std::vector<int>(numat + 1, 0));
+  // 【修复13】Fortran 这里是数组整体赋零：nbonds = 0 / ibonds = 0。
+  // nbonds/ibonds 是 common_arrays_C 的模块数组，尺寸由调用者按 maxatoms
+  // 分配，赋零不改变尺寸。原 C++ 译成 .assign(numat+1, 0)，语义是“重新分配
+  // 并缩容到 numat+1”。set_up_dentate 会在 lewis() 内部被调用，而
+  // add_hydrogen_atoms 已把数组建成 maxatoms(=numat*5) 尺寸，随后加氢会让
+  // numat 从 20 涨到 62；此处一缩容，nbonds[numat] 就越界写 heap，表现为
+  // 0xC0000374（HEAP CORRUPTION）。改为：只赋零，需要时才扩容，绝不缩容。
+  if ((int)nbonds.size() < numat + 1) nbonds.resize(numat + 1, 0);
+  std::fill(nbonds.begin(), nbonds.end(), 0);
+  if ((int)ibonds.size() < 16) ibonds.resize(16, std::vector<int>());
+  for (int jj = 0; jj < (int)ibonds.size(); ++jj) {
+    if ((int)ibonds[jj].size() < numat + 1) ibonds[jj].resize(numat + 1, 0);
+    std::fill(ibonds[jj].begin(), ibonds[jj].end(), 0);
+  }
   radius.assign(numat + 1, 0.0);          // allocate(radius(numat))
   extvdw_for_MOZYME(radius, atom_radius_covalent);
 
