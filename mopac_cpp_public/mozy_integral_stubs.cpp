@@ -77,7 +77,8 @@ extern "C" void elenuc_(int* ni, int* nj, int* li, int* lj, double* en) {
   // elenuc writes h[m] with m=(i*(i-1))/2+j, max m = jb*(jb+1)/2 = lj*(lj+1)/2.
   int n = (*lj) * (*lj + 1) / 2;
   static thread_local std::vector<double> hv_s(172, 0.0);
-  std::fill(hv_s.begin(), hv_s.end(), 0.0);
+  // 只清将要拷出去的那一段（原来无条件清 172 个），行为不变。
+  std::fill(hv_s.begin(), hv_s.begin() + n + 1, 0.0);
   std::vector<double>& hv = hv_s;
   elenuc(*ni, *nj, *li, *lj, hv);
   for (int k = 0; k < n; ++k) en[k] = hv[k + 1];

@@ -20,8 +20,8 @@ two executables described below, in one session on 2026-12-23.
 | Fortran reference | Intel `ifx` 2025.3.0 (build 20251023), MOPAC2016 source rebuild | `/O3 /fp:precise /arch:AVX2 /Qmkl:parallel /heap-arrays:10`, release, not a debug build |
 
 The C++ executable used for the timings is the artifact built from the released
-tag (clean worktree, `MSBuild /t:Rebuild`, 41 s, `mopac.exe` = 13,393,408 bytes),
-not a working-tree build.
+tag v1.3.3 (`MSBuild /t:Rebuild`, 35 s, `mopac.exe` = 13,392,896 bytes), not a
+working-tree build; the timings of Section 3.6 were re-measured on that binary.
 
 ## Runtime environment (fixed on both sides)
 

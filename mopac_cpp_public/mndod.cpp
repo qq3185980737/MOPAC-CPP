@@ -458,7 +458,7 @@ void rotatd(int ni,int nj,const std::vector<double>& ci,const std::vector<double
     // dcart; per-call heap allocation of the 46x46 matrices was a measurable
     // hidden cost, and flat access removes the vector<vector> double
     // indirection in the hot four-level loop below.
-    static thread_local std::vector<double> ri_s(23,0), rep_s(492,0), ww_s(2026,0), en_s(172,0);
+    static thread_local std::vector<double> ri_s(23,0), rep_s(492,0), ww_s(2026,0);
     std::fill(ri_s.begin(), ri_s.end(), 0.0);
     // rep 只需清到本原子对块可达的最大 ind2 下标（tx 只读 ind2[ij][kl]）：
     // 纯 s,p 块约 60 个，含 d 的块仍整体清。上界与 tx 的 limij/limkl 同源。
@@ -491,7 +491,6 @@ void rotatd(int ni,int nj,const std::vector<double>& ci,const std::vector<double
     std::vector<double>& ri = ri_s;
     std::vector<double>& rep = rep_s;
     std::vector<double>& ww = ww_s;
-    std::vector<double>& en = en_s;
     char logv[46 * 46];
     double v[46 * 46];
     // tx() 内部已按 (a<=limij, b<=limkl) 清零 logv/v，此处无需重复 memset。
@@ -592,13 +591,13 @@ void rotatd(int ni,int nj,const std::vector<double>& ci,const std::vector<double
     }
     int iw=(ii*(ii+1))/2, jw=(kk*(kk+1))/2;
     w2mat(ww,w,kr,iw,jw);
-    double sum=0;
-    for(int i=1;i<=9;++i) for(int j=1;j<=9;++j){ int ii_=45*((i*(i+1))/2-1); int jj=(j*(j+1))/2; sum+=ww[ii_+jj]; }
-    en.assign(172,0.0);
-    int li=natorb[ni], lj=natorb[nj];
-    elenuc(1,li,li+1,li+lj,en);
-    if (ni==1 && nj==2) {
-    }
+    // 【加速1】fock2z.F90/mndod.F90 的 rotatd 尾部还有
+    //   sum = 0; do i=1,9; do j=1,9; sum = sum + ww(45*((i*(i+1))/2-1)+(j*(j+1))/2)
+    //   en(:) = 0; call elenuc (1, li, li+1, li + lj, en)
+    // 这两段在 Fortran 里同样是写后即弃的死代码：rotatd 的形参里没有 en，
+    // sum 与 en 之后都不再被引用（ccrep 用的是 gab/r）。移植版照抄后，等于
+    // 每对原子白算一次两中心多极积分。删除不改变任何被使用的数值
+    // （box150/box900/C80H162 输出与 v1.3.2 逐位一致）。
     ccrep(ni,nj,r,gab,enuc);
 }
 
