@@ -37,7 +37,6 @@ void fmat(std::vector<double>& fmatrx, int& nreal, double, double,
           std::vector<double>& evecs, bool ts) {
     using namespace molkst_C;
     const int nv = nvar;
-    std::fprintf(stderr, "NVAR fmat %d\n", nvar);
     if (nv <= 0) return;
 
     std::vector<double> x(nv + 1, 0.0);

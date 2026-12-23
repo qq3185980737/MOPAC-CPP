@@ -230,7 +230,6 @@ void force() {
         for (int i = 1; i <= nvar; ++i)
             xparam[i] = geo[loc[2][i]][loc[1][i]];
     }
-    std::fprintf(stderr, "NVAR force-end %d\n", nvar);
     if (id > 0) {
         natoms = numat + id;
         nvar -= 3 * id;

@@ -184,7 +184,6 @@ void deriv(const std::vector<std::vector<double>>& geo,
         change[1] = fpw_ftn(10.0, idelta);
         change[2] = fpw_ftn(10.0, idelta);
     }
-    std::fprintf(stderr, "NVAR deriv %d\n", nvar);
     if (nvar == 0) return;
 
     double gnorm = 0.0;
