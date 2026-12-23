@@ -535,20 +535,16 @@ void fock2(std::vector<double>& f, const std::vector<double>& ptot,
         // order (deterministic, not bit-identical to serial); DSPAR is opt-in
         // and used for MD only.
         if (mode == 2) {
-            static thread_local std::vector<double> wsub2;
+            // fock1dorbs indexes the FULL global w array with an absolute cursor
+            // (w[kk + ijw + (klw-1)*ilim], see its header comment); do not hand it
+            // a compact per-atom window.  kkend[ii] is exactly the cursor the
+            // serial loop passes as kr for atom ii.
             for (int ii = 1; ii <= numat; ++ii) {
                 int ia = nfirst[ii];
                 int ib = nlast[ii];
                 int ilim = ((ib - ia + 1) * (ib - ia + 2)) / 2;
-                if (wsub2.size() < static_cast<size_t>(ilim) * ilim + 1)
-                    wsub2.assign(static_cast<size_t>(ilim) * ilim + 1, 0.0);
-                long long base = kkend[ii];
-                for (int b = 1; b <= ilim; ++b)
-                    for (int a = 1; a <= ilim; ++a)
-                        wsub2[a + (b - 1) * ilim] = w[base + (a - 1) + (b - 1) * ilim + 1];
-                    int kr3 = (int)base;
-                fock1dorbs(f, ptot, p, molkst_C::mpack, wsub2, kr3, ia, ib, ilim);
-
+                int kr3 = (int)kkend[ii];
+                fock1dorbs(f, ptot, p, molkst_C::mpack, w, kr3, ia, ib, ilim);
             }
         }
         if (cosmo_C::useps) addfck(const_cast<double*>(ptot.data()), f.data());
