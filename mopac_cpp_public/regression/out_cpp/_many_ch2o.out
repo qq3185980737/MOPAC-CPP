@@ -1,12 +1,166 @@
+ *******************************************************************************
+ ** Site#:  999         For non-commercial use only     Version 16.013W 64BITS**
+ *******************************************************************************
+ ** Cite this program as: MOPAC2016, Version: 16.013W, James J. P. Stewart,   **
+ ** Stewart Computational Chemistry, web-site: HTTP://OpenMOPAC.net.          **
+ *******************************************************************************
+ **                                                                           **
+ **                                MOPAC2016                                  **
+ **                                                                           **
+ *******************************************************************************
+
+                              PM7 CALCULATION RESULTS
+
+
+ *******************************************************************************
+ *  CALCULATION DONE:                                Wed Dec 23 22:14:07 2026  *
+ *  PM7        - The PM7 Hamiltonian to be used
+ *  1SCF       - DO 1 SCF AND THEN STOP 
+ *  T=         - A TIME OF 172800.0 SECONDS REQUESTED
+ *  DUMP=N     - RESTART FILE WRITTEN EVERY  7200.000 SECONDS
+ *  EPS=999.00 - USE ANDREAS KLAMT'S COSMO IMPLICIT SOLVATION MODEL
+ *******************************************************************************
+PM7 1SCF COSMO
+ CH2O
  
-**                          MOPAC (16.013)        Days remaining 123         **
-********************************************************************************
-Preparing to read the following MOPAC file: 
-D:\mopac\_full_cmp\cur\_many_ch2o.mop
- Single point calculation
- Job: D:\mopac\_full_cmp\cur\_many_ch2o
-Final heat of formation =        -25.12692 kcal/mol
-GRADIENT NORM           =          0.00000
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       C          0.00000000  *   0.00000000  *   0.00000000  *
+     2       O          1.20800000  *   0.00000000  *   0.00000000  *
+     3       H         -0.55800000  *   0.96600000  *   0.00000000  *
+     4       H         -0.55800000  *  -0.96600000  *   0.00000000  *
 
 
-MOPAC Job: "D:\mopac\_full_cmp\cur\_many_ch2o.mop" ended normally on Wed Oct 14 13:20:18 2026
+
+          CARTESIAN COORDINATES 
+
+    NO.       ATOM         X         Y         Z
+
+     1         C        0.0000    0.0000    0.0000
+     2         O        1.2080    0.0000    0.0000
+     3         H       -0.5580    0.9660    0.0000
+     4         H       -0.5580   -0.9660    0.0000
+
+ General Reference for PM7:
+ "Optimization of Parameters for Semiempirical Methods VI: More Modifications to the 
+ NDDO Approximations and Re-optimization of Parameters", J. J. P. Stewart, J. Mol. Mod., 1:32, 19 (2013)
+ http://www.springerlink.com/openurl.asp?genre=article&id=doi:10.1007/s00894-012-1667-x
+
+           Empirical Formula: C H2 O  =     4 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   C2v 
+
+
+      RHF CALCULATION, NO. OF DOUBLY OCCUPIED LEVELS = 6
+
+
+ -------------------------------------------------------------------------------
+PM7 1SCF COSMO
+ CH2O
+ 
+
+
+     1SCF WAS SPECIFIED, SO BFGS WAS NOT USED
+     SCF FIELD WAS ACHIEVED
+
+
+                              PM7 CALCULATION
+                                                       MOPAC2016 (Version: 16.013W)
+                                                       Wed Dec 23 22:14:07 2026
+
+
+
+
+          FINAL HEAT OF FORMATION =        -25.12692 KCAL/MOL =    -105.13103 KJ/MOL
+
+
+          TOTAL ENERGY            =       -444.36324 EV
+          ELECTRONIC ENERGY       =       -838.09061 EV  POINT GROUP:     C2v 
+          CORE-CORE REPULSION     =        393.72737 EV
+          COSMO AREA              =         60.64 SQUARE ANGSTROMS
+          COSMO VOLUME            =         42.60 CUBIC ANGSTROMS
+
+          IONIZATION POTENTIAL    =         10.318903 EV
+          HOMO LUMO ENERGIES (EV) =        -10.319  0.431
+          NO. OF FILLED LEVELS    =          6
+          MOLECULAR WEIGHT        =         30.0262
+
+          MOLECULAR DIMENSIONS (Angstroms)
+
+            Atom       Atom       Distance
+            H     3    O     2     2.01294
+            H     4    O     2     1.69499
+            C     1    O     2     0.00000
+
+
+          SCF CALCULATIONS        =          1
+ 
+          WALL-CLOCK TIME         =          0.001 SECONDS
+          COMPUTATION TIME        =          0.001 SECONDS
+
+
+
+
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       C          0.00000000  *   0.00000000  *   0.00000000  *
+     2       O          1.20800000  *   0.00000000  *   0.00000000  *
+     3       H         -0.55800000  *   0.96600000  *   0.00000000  *
+     4       H         -0.55800000  *  -0.96600000  *   0.00000000  *
+
+                             CARTESIAN COORDINATES
+
+   1    C        0.000000000     0.000000000     0.000000000
+   2    O        1.208000000     0.000000000     0.000000000
+   3    H       -0.558000000     0.966000000     0.000000000
+   4    H       -0.558000000    -0.966000000     0.000000000
+
+
+           Empirical Formula: C H2 O  =     4 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   C2v 
+
+
+                  EIGENVALUES
+ -31.03731 -22.79127 -16.75856 -14.83998 -14.08959 -10.31890   0.43145   4.27538
+   4.84711   5.00307
+
+
+              NET ATOMIC CHARGES AND DIPOLE CONTRIBUTIONS
+
+  ATOM NO.   TYPE          CHARGE      No. of ELECS.   s-Pop       p-Pop       
+    1          C           0.197574        3.8024     1.16465     2.63777
+    2          O          -0.408471        6.4085     1.87939     4.52908
+    3          H           0.105449        0.8946     0.89455
+    4          H           0.105449        0.8946     0.89455
+ DIPOLE           X         Y         Z       TOTAL
+ POINT-CHG.    -2.935    -0.000     0.000     2.935
+ HYBRID         0.237     0.000    -0.000     0.237
+ SUM           -2.699    -0.000    -0.000     2.699
+
+
+          ATOMIC ORBITAL ELECTRON POPULATIONS
+
+     Atom    s        px        py        pz   
+    1  C   1.16465   0.89198   1.06347   0.68232
+    2  O   1.87939   1.26506   1.94633   1.31768
+    3  H   0.89455
+    4  H   0.89455
+
+ **********************
+ *                    *
+ * JOB ENDED NORMALLY *
+ *                    *
+ **********************
+
+
+
+ TOTAL JOB TIME:             0.02 SECONDS
+
+ == MOPAC DONE ==

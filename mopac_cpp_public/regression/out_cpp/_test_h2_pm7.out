@@ -1,21 +1,160 @@
+ *******************************************************************************
+ ** Site#:  999         For non-commercial use only     Version 16.013W 64BITS**
+ *******************************************************************************
+ ** Cite this program as: MOPAC2016, Version: 16.013W, James J. P. Stewart,   **
+ ** Stewart Computational Chemistry, web-site: HTTP://OpenMOPAC.net.          **
+ *******************************************************************************
+ **                                                                           **
+ **                                MOPAC2016                                  **
+ **                                                                           **
+ *******************************************************************************
+
+                              PM7 CALCULATION RESULTS
+
+
+ *******************************************************************************
+ *  CALCULATION DONE:                                Wed Dec 23 22:15:56 2026  *
+ *  T=         - A TIME OF 172800.0 SECONDS REQUESTED
+ *  DUMP=N     - RESTART FILE WRITTEN EVERY  7200.000 SECONDS
+ *******************************************************************************
+﻿PM7
+ H2 PM7 single point test
  
-**                          MOPAC (16.013)        Days remaining 123         **
-********************************************************************************
-Preparing to read the following MOPAC file: 
-D:\mopac\_full_cmp\cur\_test_h2_pm7.mop
-EFG-C1 funct=C03FBF90A43B1FC0
-EFG-C1 g1=3E6E6B69935FFFFF
-EFG-C1 g2=3E6E6B69935FFFFF
-EFG-C1 g3=403B55C8C7869102
-EFG-C1 g4=3E6E6B69935FFFFF
-EFG-C1 g5=3E6E6B69935FFFFF
-EFG-C1 g6=C03B55C8D0CC5E79
-EFM-C mxstep=2000 nstep=1 iprnt=3
-EFM-C mxstep=2000 nstep=2 iprnt=3
-EFM-C mxstep=2000 nstep=3 iprnt=3
- Job: D:\mopac\_full_cmp\cur\_test_h2_pm7
-Final heat of formation =        -32.01058 kcal/mol
-GRADIENT NORM           =          0.05562
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       H          0.00000000  *   0.00000000  *   0.00000000  *
+     2       H          0.00000000  *   0.00000000  *   0.74000000  *
 
 
-MOPAC Job: "D:\mopac\_full_cmp\cur\_test_h2_pm7.mop" ended normally on Wed Oct 14 13:22:22 2026
+
+          CARTESIAN COORDINATES 
+
+    NO.       ATOM         X         Y         Z
+
+     1         H        0.0000    0.0000    0.0000
+     2         H        0.0000    0.0000    0.7400
+
+ General Reference for PM7:
+ "Optimization of Parameters for Semiempirical Methods VI: More Modifications to the 
+ NDDO Approximations and Re-optimization of Parameters", J. J. P. Stewart, J. Mol. Mod., 1:32, 19 (2013)
+ http://www.springerlink.com/openurl.asp?genre=article&id=doi:10.1007/s00894-012-1667-x
+
+           Empirical Formula: H2  =     2 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   D*h 
+
+
+      RHF CALCULATION, NO. OF DOUBLY OCCUPIED LEVELS = 1
+
+
+          DIAGONAL MATRIX USED AS START HESSIAN
+ CYCLE:     1 TIME:   0.000 TIME LEFT:  2.00D  GRAD.:    38.658 HEAT:      -31.7483
+ CYCLE:     2 TIME:   0.001 TIME LEFT:  2.00D  GRAD.:    26.494 HEAT:     -31.87161
+ CYCLE:     3 TIME:   0.000 TIME LEFT:  2.00D  GRAD.:     1.409 HEAT:     -32.01021
+ CYCLE:     4 TIME:   0.000 TIME LEFT:  2.00D  GRAD.:     0.056 HEAT:     -32.01058
+
+ GRADIENT =  0.05562  IS LESS THAN CUTOFF =  1.00000
+
+
+ -------------------------------------------------------------------------------
+﻿PM7
+ H2 PM7 single point test
+ 
+
+
+     GEOMETRY OPTIMISED USING EIGENVECTOR FOLLOWING (EF).
+     SCF FIELD WAS ACHIEVED
+
+
+                              PM7 CALCULATION
+                                                       MOPAC2016 (Version: 16.013W)
+                                                       Wed Dec 23 22:15:56 2026
+
+
+
+
+          FINAL HEAT OF FORMATION =        -32.01058 KCAL/MOL =    -133.93228 KJ/MOL
+
+
+          TOTAL ENERGY            =        -28.04697 EV
+          ELECTRONIC ENERGY       =        -42.79825 EV  POINT GROUP:     D*h 
+          CORE-CORE REPULSION     =         14.75128 EV
+          COSMO AREA              =         27.33 SQUARE ANGSTROMS
+          COSMO VOLUME            =         13.10 CUBIC ANGSTROMS
+          GRADIENT NORM           =          0.05562
+
+          IONIZATION POTENTIAL    =         15.026400 EV
+          HOMO LUMO ENERGIES (EV) =        -15.026  7.036
+          NO. OF FILLED LEVELS    =          1
+          MOLECULAR WEIGHT        =          2.0158
+
+          MOLECULAR DIMENSIONS (Angstroms)
+
+            Atom       Atom       Distance
+            H     2    H     1     0.75949
+            H     2    H     1     0.00000
+            H     1    H     2     0.00000
+
+
+          SCF CALCULATIONS        =          8
+ 
+          WALL-CLOCK TIME         =          0.010 SECONDS
+          COMPUTATION TIME        =          0.010 SECONDS
+
+
+
+
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       H         -0.00000000  *  -0.00000000  *  -0.00974680  *
+     2       H         -0.00000000  *  -0.00000000  *   0.74974681  *
+
+                             CARTESIAN COORDINATES
+
+   1    H       -0.000000000    -0.000000000    -0.009746800
+   2    H       -0.000000000    -0.000000000     0.749746805
+
+
+           Empirical Formula: H2  =     2 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   D*h 
+
+
+                  EIGENVALUES
+ -15.02640   7.03583
+
+
+              NET ATOMIC CHARGES AND DIPOLE CONTRIBUTIONS
+
+  ATOM NO.   TYPE          CHARGE      No. of ELECS.   s-Pop       
+    1          H          -0.000000        1.0000     1.00000
+    2          H           0.000000        1.0000     1.00000
+ DIPOLE           X         Y         Z       TOTAL
+ POINT-CHG.    -0.000    -0.000     0.000     0.000
+ HYBRID         0.000     0.000     0.000     0.000
+ SUM           -0.000    -0.000     0.000     0.000
+
+
+          ATOMIC ORBITAL ELECTRON POPULATIONS
+
+     Atom    s   
+    1  H   1.00000
+    2  H   1.00000
+
+ **********************
+ *                    *
+ * JOB ENDED NORMALLY *
+ *                    *
+ **********************
+
+
+
+ TOTAL JOB TIME:             0.02 SECONDS
+
+ == MOPAC DONE ==

@@ -1,59 +1,58 @@
-# SPE AVX2 branch — 2026-12-20
+# Reproducibility package for the SPE submission
 
-This branch is based on the frozen `v1.2.0` tag and adds only the SPE-relevant
-`/arch:AVX2` build change plus the latest SPE verification documents and results.
-It does **not** include the PM7-OH, local-spin, or MD changes from `pm7oh-main`.
+Current-build artefacts for the manuscript *Bitwise-verified migration of a 120,000-line
+legacy quantum-chemistry code to C++17* (SPE-26-02639). Every value in
+`SPE_manuscript_revised_currentvalues_20261223.docx` traces to a file in this repository;
+this directory holds the summaries, the corpus and the benchmark logs that the manuscript
+cites.
 
-## Branch identity
+## What is here
 
-- Base: `v1.2.0` (8dc5149)
-- Branch: `spe-v1.2.0-avx2`
-- Code change: `mopac_cpp_public/MOPAC_Cpp.vcxproj` `/arch:AVX512` -> `/arch:AVX2`
-- Build: MSVC 2022 Release x64, `bin/mopac.exe`
-- Binary: 13,569,024 bytes
+| File | Content |
+|---|---|
+| `SPE_manuscript_revised_currentvalues_20261223.docx` / `.pdf` | Current manuscript (33 pages) |
+| `SPE_manuscript_revision_trace_20261223.docx` | Redline against the previous submitted version |
+| `SPE_cover_letter.docx` / `.pdf` | Cover letter |
+| `response_to_reviewers_round2.docx` / `.pdf` | Point-by-point reply to the reviewers |
+| `validation_current_build_20261223.md` | Corpus re-run on the released build: 365 decks, 327 pairs, 324 identical, the three exceptions named |
+| `regression_349_summary_20261223.json` | Machine-readable form of the same pass, one record per deck |
+| `performance_current_build_20261223.md` | Timings on the released binary, with the raw-log pointers |
+| `figures/` | Figures 1-3 as 600 dpi TIFF |
 
-## What was added
+Inputs, recorded outputs and the comparison script live with the code, not here:
+`mopac_cpp_public/regression/` (349 decks + 16 Table 2 decks, `out_cpp/` from the v1.3.3
+binary, `out_ftn/` from the frozen Fortran reference, `cmp_corpus.py`),
+`mopac_cpp_public/bench/` (timing logs, `machine.md`, `results_20261223.md`),
+`mopac_cpp_public/docs/data/ulp_rebuilt/` (the 88-point ULP scan).
 
-- Latest SPE manuscript revision, response letter, and cover letter.
-- The 349-input regression summary run with this AVX2 binary.
-- AVX2 vs official Fortran Release timing results.
-- AVX2 FBDR thread-scaling results (1/4/8/16 threads).
+## Build everything here was measured on
 
-## Important result
+| Side | Toolchain | Flags |
+|---|---|---|
+| C++ port | MSVC 2022 17.14, x64 Release | `/O2 /utf-8 /arch:AVX2 /openmp /fp:contract-`, LTCG off, Intel MKL 2025.3 |
+| Fortran reference | Intel `ifx` 2025.3.0, MOPAC2016 rebuild | `/O3 /fp:precise /arch:AVX2 /Qmkl:parallel /heap-arrays:10` |
 
-The AVX2 build changes EF-optimization trajectories relative to the v1.2.0
-recorded outputs. The archived comparison now gives:
+Binary: `mopac_cpp_public/x64/Release/mopac.exe`, 13,392,896 bytes,
+built 2026-12-23 17:32:29 from tag v1.3.3. Runtime environment frozen:
+`MKL_CBWR=COMPATIBLE`, `MKL_NUM_THREADS=1`, `OMP_NUM_THREADS=1`.
+Platform: `mopac_cpp_public/bench/machine.md`.
 
-- 327 Fortran-paired inputs
-- 326 FINAL HEAT values matching the Fortran `.arc` files
-- 1 remaining EF mismatch: `_val_ef` (`-4.26000` vs `-4.25995`)
-- 22 MD/DRC inputs have no Fortran `.arc` summary
-- 349/349 inputs exit normally
+## How to check a claim
 
-The 320/320 non-EF diagonalization-path claim remains separable; however the
-manuscript text that says "7 EF mismatches" is a v1.2.0 statement and must be
-updated if this branch becomes the paper's code baseline.
+1. Single-point energies: `python mopac_cpp_public/regression/cmp_corpus.py` compares the
+   deposited `out_cpp/` against `out_ftn/` and prints the pair counts.
+2. The re-run behind `validation_current_build_20261223.md`: run every deck in
+   `regression/inputs/` through `mopac.exe` in an isolated directory and compare the last
+   `FINAL HEAT OF FORMATION` line with the `.arc` value; the JSON next to this file is the
+   record of that pass.
+3. Timings: `mopac_cpp_public/bench/run_timing.ps1` on `bench/machine.md` hardware.
+4. ULP scan of Section 3.2: `mopac_cpp_public/docs/data/ulp_rebuilt/manifest.txt` plus
+   `summary_both.csv`.
 
-## Performance (same run, single thread)
+## History note
 
-| Workload | Official Fortran Release | AVX2 C++ | C++/Fortran |
-|---|---:|---:|---:|
-| C80H162 | 0.9812 s | 1.3162 s | 1.34x |
-| C120H242 | 1.8531 s | 2.6503 s | 1.43x |
-
-Five timed runs after one warm-up, medians; `OMP_NUM_THREADS=1`,
-`MKL_NUM_THREADS=1`.
-
-## Thread scaling (AVX2 FBDR)
-
-| Workload | 1 thread | 4 threads | 8 threads | 16 threads |
-|---|---:|---:|---:|---:|
-| C80H162 | 1.2766 s | 1.2553 s | 1.2742 s | 1.3698 s |
-| C120H242 | 2.7846 s | 2.8205 s | 2.6806 s | 2.7926 s |
-
-`FINAL HEAT` was identical for all thread counts:
-C80H162 `-388.64177`, C120H242 `-580.65781` kcal/mol.
-
-The manuscript files in this folder are the latest SPE revision, but they still
-use the v1.2.0 AVX-512 performance wording. Their performance paragraph must be
-updated before they are treated as the AVX2-branch version of record.
+An earlier snapshot (`docs/SPE_AVX2_20261220/`, 2026-12-20) carried performance and
+validation numbers from the v1.2.0 + AVX2 branch (1.34x, 1.43x, 320/7, an EF mismatch of
+-4.26000 vs -4.25995). Those files were superseded by the current-build measurements and
+have been removed from this snapshot rather than left beside the current values, so that
+the package has one number per claim. Git history keeps them.

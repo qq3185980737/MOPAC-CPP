@@ -1,12 +1,160 @@
+ *******************************************************************************
+ ** Site#:  999         For non-commercial use only     Version 16.013W 64BITS**
+ *******************************************************************************
+ ** Cite this program as: MOPAC2016, Version: 16.013W, James J. P. Stewart,   **
+ ** Stewart Computational Chemistry, web-site: HTTP://OpenMOPAC.net.          **
+ *******************************************************************************
+ **                                                                           **
+ **                                MOPAC2016                                  **
+ **                                                                           **
+ *******************************************************************************
+
+                              PM7 CALCULATION RESULTS
+
+
+ *******************************************************************************
+ *  CALCULATION DONE:                                Wed Dec 23 22:13:38 2026  *
+ *  PM7        - The PM7 Hamiltonian to be used
+ *  1SCF       - DO 1 SCF AND THEN STOP 
+ *  T=         - A TIME OF 172800.0 SECONDS REQUESTED
+ *  DUMP=N     - RESTART FILE WRITTEN EVERY  7200.000 SECONDS
+ *  EPS=999.00 - USE ANDREAS KLAMT'S COSMO IMPLICIT SOLVATION MODEL
+ *******************************************************************************
+PM7 1SCF COSMO
+ HCN
  
-**                          MOPAC (16.013)        Days remaining 123         **
-********************************************************************************
-Preparing to read the following MOPAC file: 
-D:\mopac\_full_cmp\cur\_cz_hcn.mop
- Single point calculation
- Job: D:\mopac\_full_cmp\cur\_cz_hcn
-Final heat of formation =         29.97607 kcal/mol
-GRADIENT NORM           =          0.00000
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       C          0.00000000  *   0.00000000  *   0.00000000  *
+     2       H          0.00000000  *   0.00000000  *  -1.06400000  *
+     3       N          0.00000000  *   0.00000000  *   1.15600000  *
 
 
-MOPAC Job: "D:\mopac\_full_cmp\cur\_cz_hcn.mop" ended normally on Wed Oct 14 13:20:05 2026
+
+          CARTESIAN COORDINATES 
+
+    NO.       ATOM         X         Y         Z
+
+     1         C        0.0000    0.0000    0.0000
+     2         H        0.0000    0.0000   -1.0640
+     3         N        0.0000    0.0000    1.1560
+
+ General Reference for PM7:
+ "Optimization of Parameters for Semiempirical Methods VI: More Modifications to the 
+ NDDO Approximations and Re-optimization of Parameters", J. J. P. Stewart, J. Mol. Mod., 1:32, 19 (2013)
+ http://www.springerlink.com/openurl.asp?genre=article&id=doi:10.1007/s00894-012-1667-x
+
+           Empirical Formula: C H N  =     3 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   C*v 
+
+
+      RHF CALCULATION, NO. OF DOUBLY OCCUPIED LEVELS = 5
+
+
+ -------------------------------------------------------------------------------
+PM7 1SCF COSMO
+ HCN
+ 
+
+
+     1SCF WAS SPECIFIED, SO BFGS WAS NOT USED
+     SCF FIELD WAS ACHIEVED
+
+
+                              PM7 CALCULATION
+                                                       MOPAC2016 (Version: 16.013W)
+                                                       Wed Dec 23 22:13:38 2026
+
+
+
+
+          FINAL HEAT OF FORMATION =         29.97607 KCAL/MOL =     125.41988 KJ/MOL
+
+
+          TOTAL ENERGY            =       -321.71048 EV
+          ELECTRONIC ENERGY       =       -582.33947 EV  POINT GROUP:     C*v 
+          CORE-CORE REPULSION     =        260.62899 EV
+          COSMO AREA              =         61.21 SQUARE ANGSTROMS
+          COSMO VOLUME            =         43.51 CUBIC ANGSTROMS
+
+          IONIZATION POTENTIAL    =         13.784061 EV
+          HOMO LUMO ENERGIES (EV) =        -13.784  0.921
+          NO. OF FILLED LEVELS    =          5
+          MOLECULAR WEIGHT        =         27.0256
+
+          MOLECULAR DIMENSIONS (Angstroms)
+
+            Atom       Atom       Distance
+            N     3    H     2     2.22000
+            C     1    H     2     0.00000
+            C     1    H     2     0.00000
+
+
+          SCF CALCULATIONS        =          1
+ 
+          WALL-CLOCK TIME         =          0.001 SECONDS
+          COMPUTATION TIME        =          0.001 SECONDS
+
+
+
+
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       C          0.00000000  *   0.00000000  *   0.00000000  *
+     2       H          0.00000000  *   0.00000000  *  -1.06400000  *
+     3       N          0.00000000  *   0.00000000  *   1.15600000  *
+
+                             CARTESIAN COORDINATES
+
+   1    C        0.000000000     0.000000000     0.000000000
+   2    H        0.000000000     0.000000000    -1.064000000
+   3    N        0.000000000     0.000000000     1.156000000
+
+
+           Empirical Formula: C H N  =     3 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   C*v 
+
+
+                  EIGENVALUES
+ -35.24321 -20.87446 -14.00954 -14.00954 -13.78406   0.92100   0.92100   3.96808
+   5.65660
+
+
+              NET ATOMIC CHARGES AND DIPOLE CONTRIBUTIONS
+
+  ATOM NO.   TYPE          CHARGE      No. of ELECS.   s-Pop       p-Pop       
+    1          C          -0.001464        4.0015     1.15489     2.84657
+    2          H           0.214794        0.7852     0.78521
+    3          N          -0.213331        5.2133     1.82940     3.38393
+ DIPOLE           X         Y         Z       TOTAL
+ POINT-CHG.     0.000     0.000    -2.282     2.282
+ HYBRID         0.000     0.000    -0.536     0.536
+ SUM            0.000     0.000    -2.819     2.819
+
+
+          ATOMIC ORBITAL ELECTRON POPULATIONS
+
+     Atom    s        px        py        pz   
+    1  C   1.15489   0.93034   0.93034   0.98590
+    2  H   0.78521
+    3  N   1.82940   1.06966   1.06966   1.24460
+
+ **********************
+ *                    *
+ * JOB ENDED NORMALLY *
+ *                    *
+ **********************
+
+
+
+ TOTAL JOB TIME:             0.02 SECONDS
+
+ == MOPAC DONE ==

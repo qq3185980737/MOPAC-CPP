@@ -1,30 +1,228 @@
+ *******************************************************************************
+ ** Site#:  999         For non-commercial use only     Version 16.013W 64BITS**
+ *******************************************************************************
+ ** Cite this program as: MOPAC2016, Version: 16.013W, James J. P. Stewart,   **
+ ** Stewart Computational Chemistry, web-site: HTTP://OpenMOPAC.net.          **
+ *******************************************************************************
+ **                                                                           **
+ **                                MOPAC2016                                  **
+ **                                                                           **
+ *******************************************************************************
+
+                             MNDO CALCULATION RESULTS
+
+
+ *******************************************************************************
+ *  CALCULATION DONE:                                Wed Dec 23 22:15:01 2026  *
+ *  MNDO       - The MNDO Hamiltonian to be used
+ *  EF         - USE EF ROUTINE FOR MINIMUM SEARCH
+ *  T=         - A TIME OF 172800.0 SECONDS REQUESTED
+ *  DUMP=N     - RESTART FILE WRITTEN EVERY  7200.000 SECONDS
+ *******************************************************************************
+MNDO EF
+ mndo_c6h6 geometry optimization
  
-**                          MOPAC (16.013)        Days remaining 123         **
-********************************************************************************
-Preparing to read the following MOPAC file: 
-D:\mopac\_full_cmp\cur\_mx_opt_mndo_c6h6.mop
-EFG-C1 funct=403614BD906D0000
-EFG-C1 g1=C01565C472EB5C96
-EFG-C1 g2=3E58A19C80000000
-EFG-C1 g3=BE2FAB379C28F5C1
-EFG-C1 g4=C010D702FA5664FE
-EFG-C1 g5=C01172DB29F142FA
-EFG-C1 g6=3E351CCFBD70A3D6
-EFG-C1 g7=40110CADC5E62938
-EFG-C1 g8=C01192D0C453AE35
-EFG-C1 g9=BE38A19D07AE147A
-EFG-C1 g10=40153019A7BD1EE2
-EFM-C mxstep=2000 nstep=1 iprnt=3
-EFM-C mxstep=2000 nstep=2 iprnt=3
-EFM-C mxstep=2000 nstep=3 iprnt=3
-EFM-C mxstep=2000 nstep=4 iprnt=3
-EFM-C mxstep=2000 nstep=5 iprnt=3
-EFM-C mxstep=2000 nstep=6 iprnt=3
-EFM-C mxstep=2000 nstep=7 iprnt=3
-EFM-C mxstep=2000 nstep=8 iprnt=3
- Job: D:\mopac\_full_cmp\cur\_mx_opt_mndo_c6h6
-Final heat of formation =         21.24913 kcal/mol
-GRADIENT NORM           =          0.67932
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       C          1.39700000  *   0.00000000  *   0.00000000  *
+     2       C          0.69800000  *   1.21000000  *   0.00000000  *
+     3       C         -0.69800000  *   1.21000000  *   0.00000000  *
+     4       C         -1.39700000  *   0.00000000  *   0.00000000  *
+     5       C         -0.69800000  *  -1.21000000  *   0.00000000  *
+     6       C          0.69800000  *  -1.21000000  *   0.00000000  *
+     7       H          2.47700000  *   0.00000000  *   0.00000000  *
+     8       H          1.23800000  *   2.14500000  *   0.00000000  *
+     9       H         -1.23800000  *   2.14500000  *   0.00000000  *
+    10       H         -2.47700000  *   0.00000000  *   0.00000000  *
+    11       H         -1.23800000  *  -2.14500000  *   0.00000000  *
+    12       H          1.23800000  *  -2.14500000  *   0.00000000  *
 
 
-MOPAC Job: "D:\mopac\_full_cmp\cur\_mx_opt_mndo_c6h6.mop" ended normally on Wed Oct 14 13:21:23 2026
+
+          CARTESIAN COORDINATES 
+
+    NO.       ATOM         X         Y         Z
+
+     1         C        1.3970    0.0000    0.0000
+     2         C        0.6980    1.2100    0.0000
+     3         C       -0.6980    1.2100    0.0000
+     4         C       -1.3970    0.0000    0.0000
+     5         C       -0.6980   -1.2100    0.0000
+     6         C        0.6980   -1.2100    0.0000
+     7         H        2.4770    0.0000    0.0000
+     8         H        1.2380    2.1450    0.0000
+     9         H       -1.2380    2.1450    0.0000
+    10         H       -2.4770    0.0000    0.0000
+    11         H       -1.2380   -2.1450    0.0000
+    12         H        1.2380   -2.1450    0.0000
+
+  H: (MNDO): M.J.S. DEWAR, W. THIEL, J. AM. CHEM. SOC., 99, 4899, (1977)
+  C: (MNDO): M.J.S. DEWAR, W. THIEL, J. AM. CHEM. SOC., 99, 4899, (1977)
+
+           Empirical Formula: C6 H6  =    12 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   D6h 
+
+
+      RHF CALCULATION, NO. OF DOUBLY OCCUPIED LEVELS = 15
+
+
+          DIAGONAL MATRIX USED AS START HESSIAN
+ CYCLE:     1 TIME:   0.002 TIME LEFT:  2.00D  GRAD.:    30.676 HEAT:      22.08102
+ CYCLE:     2 TIME:   0.001 TIME LEFT:  2.00D  GRAD.:     7.585 HEAT:       21.3006
+ CYCLE:     3 TIME:   0.001 TIME LEFT:  2.00D  GRAD.:     7.930 HEAT:      21.27697
+ CYCLE:     4 TIME:   0.001 TIME LEFT:  2.00D  GRAD.:     6.988 HEAT:      21.26661
+ CYCLE:     5 TIME:   0.002 TIME LEFT:  2.00D  GRAD.:     4.359 HEAT:      21.25774
+ CYCLE:     6 TIME:   0.001 TIME LEFT:  2.00D  GRAD.:     7.230 HEAT:      21.25996
+ CYCLE:     7 TIME:   0.001 TIME LEFT:  2.00D  GRAD.:     3.707 HEAT:      21.25219
+ CYCLE:     8 TIME:   0.001 TIME LEFT:  2.00D  GRAD.:     7.626 HEAT:      21.25919
+ CYCLE:     9 TIME:   0.001 TIME LEFT:  2.00D  GRAD.:     0.810 HEAT:      21.24919
+
+ GRADIENT =  0.80979  IS LESS THAN CUTOFF =  1.00000
+
+
+ -------------------------------------------------------------------------------
+MNDO EF
+ mndo_c6h6 geometry optimization
+ 
+
+
+     GEOMETRY OPTIMISED USING EIGENVECTOR FOLLOWING (EF).
+     SCF FIELD WAS ACHIEVED
+
+
+                              MNDO CALCULATION
+                                                       MOPAC2016 (Version: 16.013W)
+                                                       Wed Dec 23 22:15:01 2026
+
+
+
+
+          FINAL HEAT OF FORMATION =         21.24917 KCAL/MOL =      88.90654 KJ/MOL
+
+
+          TOTAL ENERGY            =       -851.53898 EV
+          ELECTRONIC ENERGY       =      -3252.07575 EV  POINT GROUP:     D6h 
+          CORE-CORE REPULSION     =       2400.53678 EV
+          COSMO AREA              =        120.06 SQUARE ANGSTROMS
+          COSMO VOLUME            =        108.67 CUBIC ANGSTROMS
+          GRADIENT NORM           =          0.80979
+
+          IONIZATION POTENTIAL    =          9.390760 EV
+          HOMO LUMO ENERGIES (EV) =         -9.391  0.368
+          NO. OF FILLED LEVELS    =         15
+          MOLECULAR WEIGHT        =         78.1134
+
+          MOLECULAR DIMENSIONS (Angstroms)
+
+            Atom       Atom       Distance
+            H    10    H     7     4.99427
+            H    12    H     8     4.32604
+            C     4    C     1     0.00000
+
+
+          SCF CALCULATIONS        =         11
+ 
+          WALL-CLOCK TIME         =          0.019 SECONDS
+          COMPUTATION TIME        =          0.019 SECONDS
+
+
+
+
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       C          1.40698194  *   0.00002757  *   0.00000002  *
+     2       C          0.70331587  *   1.21794770  *  -0.00000002  *
+     3       C         -0.70336432  *   1.21798078  *   0.00000002  *
+     4       C         -1.40686309  *   0.00004246  *  -0.00000002  *
+     5       C         -0.70335138  *  -1.21800114  *   0.00000002  *
+     6       C          0.70333181  *  -1.21796459  *  -0.00000002  *
+     7       H          2.49714621  *   0.00002666  *  -0.00000000  *
+     8       H          1.24773151  *   2.16297072  *   0.00000000  *
+     9       H         -1.24782463  *   2.16288875  *  -0.00000000  *
+    10       H         -2.49711988  *   0.00001969  *   0.00000000  *
+    11       H         -1.24769814  *  -2.16294568  *  -0.00000000  *
+    12       H          1.24758945  *  -2.16307331  *   0.00000000  *
+
+                             CARTESIAN COORDINATES
+
+   1    C        1.406981944     0.000027568     0.000000016
+   2    C        0.703315871     1.217947702    -0.000000017
+   3    C       -0.703364318     1.217980784     0.000000017
+   4    C       -1.406863090     0.000042455    -0.000000018
+   5    C       -0.703351383    -1.218001142     0.000000017
+   6    C        0.703331811    -1.217964587    -0.000000017
+   7    H        2.497146206     0.000026663    -0.000000002
+   8    H        1.247731511     2.162970717     0.000000002
+   9    H       -1.247824635     2.162888752    -0.000000003
+  10    H       -2.497119884     0.000019693     0.000000003
+  11    H       -1.247698136    -2.162945679    -0.000000003
+  12    H        1.247589452    -2.163073305     0.000000002
+
+
+           Empirical Formula: C6 H6  =    12 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   D6h 
+
+
+                  EIGENVALUES
+ -42.24690 -32.96949 -32.96554 -23.27418 -23.26846 -17.52353 -16.78730 -15.20322
+ -14.45100 -14.44716 -12.61007 -12.48184 -12.48119  -9.39181  -9.39076   0.36806
+   0.36826   2.67594   3.92654   3.92722   4.42474   4.89386   4.94328   4.94513
+   5.70696   5.83141   5.83234   6.16322   6.16567   6.47363
+
+
+              NET ATOMIC CHARGES AND DIPOLE CONTRIBUTIONS
+
+  ATOM NO.   TYPE          CHARGE      No. of ELECS.   s-Pop       p-Pop       
+    1          C          -0.059163        4.0592     1.21042     2.84875
+    2          C          -0.059385        4.0594     1.21054     2.84884
+    3          C          -0.059371        4.0594     1.21051     2.84886
+    4          C          -0.059189        4.0592     1.21041     2.84878
+    5          C          -0.059386        4.0594     1.21054     2.84885
+    6          C          -0.059395        4.0594     1.21056     2.84883
+    7          H           0.059373        0.9406     0.94063
+    8          H           0.059282        0.9407     0.94072
+    9          H           0.059298        0.9407     0.94070
+   10          H           0.059347        0.9407     0.94065
+   11          H           0.059303        0.9407     0.94070
+   12          H           0.059286        0.9407     0.94071
+ DIPOLE           X         Y         Z       TOTAL
+ POINT-CHG.     0.000     0.000    -0.000     0.000
+ HYBRID        -0.000    -0.000    -0.000     0.000
+ SUM            0.000    -0.000    -0.000     0.000
+
+
+          ATOMIC ORBITAL ELECTRON POPULATIONS
+
+     Atom    s        px        py        pz   
+    1  C   1.21042   0.93552   0.91323   1.00000
+    2  C   1.21054   0.91889   0.92996   1.00000
+    3  C   1.21051   0.91888   0.92996   1.00001
+    4  C   1.21041   0.93554   0.91325   0.99999
+    5  C   1.21054   0.91889   0.92995   1.00001
+    6  C   1.21056   0.91890   0.92995   0.99999
+    7  H   0.94063
+    8  H   0.94072
+    9  H   0.94070
+   10  H   0.94065
+   11  H   0.94070
+   12  H   0.94071
+
+ **********************
+ *                    *
+ * JOB ENDED NORMALLY *
+ *                    *
+ **********************
+
+
+
+ TOTAL JOB TIME:             0.02 SECONDS
+
+ == MOPAC DONE ==

@@ -1,9 +1,1001 @@
- 
-**                          MOPAC (16.013)        Days remaining 123         **
-********************************************************************************
-Preparing to read the following MOPAC file: 
-D:\mopac\_full_cmp\cur\_md_velo6.mop
- Molecular dynamics (velocity-Verlet) calculation
+ *******************************************************************************
+ ** Site#:  999         For non-commercial use only     Version 16.013W 64BITS**
+ *******************************************************************************
+ ** Cite this program as: MOPAC2016, Version: 16.013W, James J. P. Stewart,   **
+ ** Stewart Computational Chemistry, web-site: HTTP://OpenMOPAC.net.          **
+ *******************************************************************************
+ **                                                                           **
+ **                                MOPAC2016                                  **
+ **                                                                           **
+ *******************************************************************************
+
+                              PM7 CALCULATION RESULTS
 
 
-MOPAC Job: "D:\mopac\_full_cmp\cur\_md_velo6.mop" ended normally on Wed Oct 14 13:21:10 2026
+ *******************************************************************************
+ *  CALCULATION DONE:                                Wed Dec 23 22:14:47 2026  *
+ *  PM7        - The PM7 Hamiltonian to be used
+ *  VELOCITY   - INPUT STARTING VELOCITIES FOR DRC
+ *  T=         - A TIME OF 172800.0 SECONDS REQUESTED
+ *  DUMP=N     - RESTART FILE WRITTEN EVERY  7200.000 SECONDS
+ *******************************************************************************
+PM7 VELO MOLDYN TEMP=1300 BOX=10 MDSTEPS=60 DT=0.2
+ Mixture: VELO velocity input verification
+ Constraint:
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       O          2.00000000  *   3.00000000  *   3.00000000  *
+     2       O          2.00000000  *   3.00000000  *   4.20000000  *
+     3       H          3.00000000  *   3.00000000  *   3.00000000  *
+     4       H          3.00000000  *   3.00000000  *   4.20000000  *
+     5       H          1.00000000  *   3.00000000  *   3.00000000  *
+     6       H          1.00000000  *   3.00000000  *   4.20000000  *
+
+
+
+          CARTESIAN COORDINATES 
+
+    NO.       ATOM         X         Y         Z
+
+     1         O        2.0000    3.0000    3.0000
+     2         O        2.0000    3.0000    4.2000
+     3         H        3.0000    3.0000    3.0000
+     4         H        3.0000    3.0000    4.2000
+     5         H        1.0000    3.0000    3.0000
+     6         H        1.0000    3.0000    4.2000
+
+ General Reference for PM7:
+ "Optimization of Parameters for Semiempirical Methods VI: More Modifications to the 
+ NDDO Approximations and Re-optimization of Parameters", J. J. P. Stewart, J. Mol. Mod., 1:32, 19 (2013)
+ http://www.springerlink.com/openurl.asp?genre=article&id=doi:10.1007/s00894-012-1667-x
+
+           Empirical Formula: H4 O2  =     6 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   D2h 
+
+
+      RHF CALCULATION, NO. OF DOUBLY OCCUPIED LEVELS = 8
+
+ recomputing forces at new coordinates
+ Atom       X(au)            Y(au)            Z(au)
+   1     3.779452E+00     5.669178E+00     5.669178E+00
+   2     3.779452E+00     5.669178E+00     7.936850E+00
+   3     5.669178E+00     5.669178E+00     5.669178E+00
+   4     5.669178E+00     5.669178E+00     7.936850E+00
+   5     1.889726E+00     5.669178E+00     5.669178E+00
+   6     1.889726E+00     5.669178E+00     7.936850E+00
+===============================================
+
+==== velocity rescaling ====
+ target temperature T_target =  1300.0000
+ current temperature T_calc  =   215.3168
+ rescale factor lambda =     2.4572
+ final temperature T_final =  1300.0000
+ (闁告帗绻傞～鎰版焻閻斿嘲顔婇柡澶堝劥閸?VELO 闂侇偆鍠庣€规娊宕稿Δ瀣鐎圭寮剁粩濠氭⒖鐠哄搫娅嶉柛鏂诲姂閸ｆ椽鐛懜闈涚樆闁烩晩鍠楅悥锝呫€掗埡浣割唺缂傚倵鏅滈弬?
+>>>>> END INIT md_vel <<<<<
+
+==================== MD SIMULATION START ====================
+ Total MD steps      =     60
+ Timestep DT         =   8.2683 au_times
+ Target temperature  =  1300.00 K
+ Simulation Box      = [0.0, 10.0] (Elastic Wall)
+============================================================
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   1.49444575E+02
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.00164965E+00       3.00000000E+00       2.99978123E+00
+   2       2.00164965E+00       3.00000000E+00       4.20021877E+00
+   3       2.98807483E+00       3.00000000E+00       2.99995183E+00
+   4       2.98807500E+00       3.00000000E+00       4.20004817E+00
+   5       9.85738591E-01       3.00000000E+00       2.99995199E+00
+   6       9.85738445E-01       3.00000000E+00       4.20004801E+00
+
+ ---- MD Step      1 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.2382
+ Total Energy (Potential + Kinetic) =       0.2764
+ Instant Temperature =    1340.81 K
+ Total Kinetic Energy =     0.038215
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   1.47272495E+02
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.00329163E+00       3.00000000E+00       2.99912642E+00
+   2       2.00329163E+00       3.00000000E+00       4.20087358E+00
+   3       2.97853447E+00       3.00000000E+00       2.99967502E+00
+   4       2.97853516E+00       3.00000000E+00       4.20032498E+00
+   5       9.69214196E-01       3.00000000E+00       2.99995214E+00
+   6       9.69213622E-01       3.00000000E+00       4.20004786E+00
+
+ ---- MD Step      2 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.2347
+ Total Energy (Potential + Kinetic) =       0.2764
+ Instant Temperature =    1461.99 K
+ Total Kinetic Energy =     0.041669
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   1.43710646E+02
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.00491837E+00       3.00000000E+00       2.99803978E+00
+   2       2.00491837E+00       3.00000000E+00       4.20196022E+00
+   3       2.97140210E+00       3.00000000E+00       2.99905299E+00
+   4       2.97140365E+00       3.00000000E+00       4.20094700E+00
+   5       9.50523539E-01       3.00000000E+00       3.00015368E+00
+   6       9.50522271E-01       3.00000000E+00       4.19984632E+00
+
+ ---- MD Step      3 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.2290
+ Total Energy (Potential + Kinetic) =       0.2763
+ Instant Temperature =    1660.51 K
+ Total Kinetic Energy =     0.047327
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   1.38841946E+02
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.00652349E+00       3.00000000E+00       2.99652829E+00
+   2       2.00652349E+00       3.00000000E+00       4.20347172E+00
+   3       2.96666851E+00       3.00000000E+00       2.99798164E+00
+   4       2.96667125E+00       3.00000000E+00       4.20201835E+00
+   5       9.29777365E-01       3.00000000E+00       3.00072088E+00
+   6       9.29775157E-01       3.00000000E+00       4.19927912E+00
+
+ ---- MD Step      4 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.2213
+ Total Energy (Potential + Kinetic) =       0.2763
+ Instant Temperature =    1932.05 K
+ Total Kinetic Energy =     0.055066
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   1.32773906E+02
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.00810200E+00       3.00000000E+00       2.99460151E+00
+   2       2.00810201E+00       3.00000000E+00       4.20539850E+00
+   3       2.96429185E+00       3.00000000E+00       2.99637053E+00
+   4       2.96429610E+00       3.00000000E+00       4.20362945E+00
+   5       9.07096514E-01       3.00000000E+00       3.00182657E+00
+   6       9.07093145E-01       3.00000000E+00       4.19817342E+00
+
+ ---- MD Step      5 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.2116
+ Total Energy (Potential + Kinetic) =       0.2763
+ Instant Temperature =    2270.63 K
+ Total Kinetic Energy =     0.064716
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   1.25631029E+02
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.00965051E+00       3.00000000E+00       2.99227142E+00
+   2       2.00965053E+00       3.00000000E+00       4.20772858E+00
+   3       2.96419849E+00       3.00000000E+00       2.99414405E+00
+   4       2.96420454E+00       3.00000000E+00       4.20585590E+00
+   5       8.82608568E-01       3.00000000E+00       3.00364913E+00
+   6       8.82603844E-01       3.00000000E+00       4.19635085E+00
+
+ ---- MD Step      6 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.2002
+ Total Energy (Potential + Kinetic) =       0.2763
+ Instant Temperature =    2669.43 K
+ Total Kinetic Energy =     0.076082
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   1.17546510E+02
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.01116770E+00       3.00000000E+00       2.98955221E+00
+   2       2.01116773E+00       3.00000000E+00       4.21044780E+00
+   3       2.96628199E+00       3.00000000E+00       2.99123944E+00
+   4       2.96629010E+00       3.00000000E+00       4.20876047E+00
+   5       8.56440872E-01       3.00000000E+00       3.00637229E+00
+   6       8.56434628E-01       3.00000000E+00       4.19362766E+00
+
+ ---- MD Step      7 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.1873
+ Total Energy (Potential + Kinetic) =       0.2763
+ Instant Temperature =    3121.03 K
+ Total Kinetic Energy =     0.088954
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   1.08654056E+02
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.01265413E+00       3.00000000E+00       2.98645997E+00
+   2       2.01265418E+00       3.00000000E+00       4.21354004E+00
+   3       2.97040713E+00       3.00000000E+00       2.98760834E+00
+   4       2.97041752E+00       3.00000000E+00       4.21239152E+00
+   5       8.28719579E-01       3.00000000E+00       3.01018070E+00
+   6       8.28711682E-01       3.00000000E+00       4.18981923E+00
+
+ ---- MD Step      8 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.1732
+ Total Energy (Potential + Kinetic) =       0.2763
+ Instant Temperature =    3617.88 K
+ Total Kinetic Energy =     0.103114
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   9.90803734E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.01411251E+00       3.00000000E+00       2.98301247E+00
+   2       2.01411258E+00       3.00000000E+00       4.21698755E+00
+   3       2.97641124E+00       3.00000000E+00       2.98321475E+00
+   4       2.97642411E+00       3.00000000E+00       4.21678502E+00
+   5       7.99564642E-01       3.00000000E+00       3.01525886E+00
+   6       7.99554989E-01       3.00000000E+00       4.18474104E+00
+
+ ---- MD Step      9 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.1579
+ Total Energy (Potential + Kinetic) =       0.2763
+ Instant Temperature =    4152.90 K
+ Total Kinetic Energy =     0.118363
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   8.89394768E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.01554749E+00       3.00000000E+00       2.97922884E+00
+   2       2.01554759E+00       3.00000000E+00       4.22077119E+00
+   3       2.98410819E+00       3.00000000E+00       2.97803466E+00
+   4       2.98412368E+00       3.00000000E+00       4.22196500E+00
+   5       7.69088189E-01       3.00000000E+00       3.02178787E+00
+   6       7.69076710E-01       3.00000000E+00       4.17821199E+00
+
+ ---- MD Step     10 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.1417
+ Total Energy (Potential + Kinetic) =       0.2763
+ Instant Temperature =    4719.65 K
+ Total Kinetic Energy =     0.134516
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   7.83294375E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.01696556E+00       3.00000000E+00       2.97512925E+00
+   2       2.01696570E+00       3.00000000E+00       4.22487079E+00
+   3       2.99329223E+00       3.00000000E+00       2.97205483E+00
+   4       2.99331045E+00       3.00000000E+00       4.22794468E+00
+   5       7.37392946E-01       3.00000000E+00       3.02994239E+00
+   6       7.37379603E-01       3.00000000E+00       4.17005743E+00
+
+ ---- MD Step     11 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.1248
+ Total Energy (Potential + Kinetic) =       0.2762
+ Instant Temperature =    5312.69 K
+ Total Kinetic Energy =     0.151418
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   6.73326281E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.01837481E+00       3.00000000E+00       2.97073468E+00
+   2       2.01837500E+00       3.00000000E+00       4.22926538E+00
+   3       3.00374238E+00       3.00000000E+00       2.96527160E+00
+   4       3.00376336E+00       3.00000000E+00       4.23472772E+00
+   5       7.04571534E-01       3.00000000E+00       3.03988669E+00
+   6       7.04556330E-01       3.00000000E+00       4.16011306E+00
+
+ ---- MD Step     12 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.1073
+ Total Energy (Potential + Kinetic) =       0.2762
+ Instant Temperature =    5927.39 K
+ Total Kinetic Energy =     0.168938
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   5.60209161E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.01978453E+00       3.00000000E+00       2.96606654E+00
+   2       2.01978478E+00       3.00000000E+00       4.23393354E+00
+   3       3.01522762E+00       3.00000000E+00       2.95769042E+00
+   4       3.01525136E+00       3.00000000E+00       4.24230866E+00
+   5       6.70707441E-01       3.00000000E+00       3.05176882E+00
+   6       6.70690408E-01       3.00000000E+00       4.14823086E+00
+
+ ---- MD Step     13 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0893
+ Total Energy (Potential + Kinetic) =       0.2762
+ Instant Temperature =    6559.67 K
+ Total Kinetic Energy =     0.186959
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   4.44670261E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.02120485E+00       3.00000000E+00       2.96114649E+00
+   2       2.02120517E+00       3.00000000E+00       4.23885362E+00
+   3       3.02751182E+00       3.00000000E+00       2.94932495E+00
+   4       3.02753829E+00       3.00000000E+00       4.25067384E+00
+   5       6.35876124E-01       3.00000000E+00       3.06571323E+00
+   6       6.35857315E-01       3.00000000E+00       4.13428637E+00
+
+ ---- MD Step     14 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0709
+ Total Energy (Potential + Kinetic) =       0.2762
+ Instant Temperature =    7205.36 K
+ Total Kinetic Energy =     0.205362
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   3.27641717E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.02264633E+00       3.00000000E+00       2.95599612E+00
+   2       2.02264674E+00       3.00000000E+00       4.24400401E+00
+   3       3.04035845E+00       3.00000000E+00       2.94019629E+00
+   4       3.04038758E+00       3.00000000E+00       4.25980217E+00
+   5       6.00146273E-01       3.00000000E+00       3.08181072E+00
+   6       6.00125769E-01       3.00000000E+00       4.11818881E+00
+
+ ---- MD Step     15 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0522
+ Total Energy (Potential + Kinetic) =       0.2762
+ Instant Temperature =    7859.13 K
+ Total Kinetic Energy =     0.223996
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   2.10556447E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.02411963E+00       3.00000000E+00       2.95063677E+00
+   2       2.02412014E+00       3.00000000E+00       4.24936338E+00
+   3       3.05353504E+00       3.00000000E+00       2.93033205E+00
+   4       3.05356675E+00       3.00000000E+00       4.26966603E+00
+   5       5.63581239E-01       3.00000000E+00       3.10010462E+00
+   6       5.63559142E-01       3.00000000E+00       4.09989482E+00
+
+ ---- MD Step     16 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0336
+ Total Energy (Potential + Kinetic) =       0.2762
+ Instant Temperature =    8512.85 K
+ Total Kinetic Energy =     0.242627
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   9.57699200E+00
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.02563513E+00       3.00000000E+00       2.94508937E+00
+   2       2.02563575E+00       3.00000000E+00       4.25491082E+00
+   3       3.06681725E+00       3.00000000E+00       2.91976576E+00
+   4       3.06685141E+00       3.00000000E+00       4.28023189E+00
+   5       5.26240569E-01       3.00000000E+00       3.12057125E+00
+   6       5.26216999E-01       3.00000000E+00       4.07942810E+00
+
+ ---- MD Step     17 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0153
+ Total Energy (Potential + Kinetic) =       0.2761
+ Instant Temperature =    9153.13 K
+ Total Kinetic Energy =     0.260876
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -1.29102857E+00
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.02720266E+00       3.00000000E+00       2.93937422E+00
+   2       2.02720340E+00       3.00000000E+00       4.26062600E+00
+   3       3.07999225E+00       3.00000000E+00       2.90853608E+00
+   4       3.08002871E+00       3.00000000E+00       4.29146110E+00
+   5       4.88181255E-01       3.00000000E+00       3.14309315E+00
+   6       4.88156344E-01       3.00000000E+00       4.05690611E+00
+
+ ---- MD Step     18 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0021
+ Total Energy (Potential + Kinetic) =       0.2761
+ Instant Temperature =    9758.44 K
+ Total Kinetic Energy =     0.278128
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -1.09665703E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.02883121E+00       3.00000000E+00       2.93351096E+00
+   2       2.02883210E+00       3.00000000E+00       4.26648930E+00
+   3       3.09286146E+00       3.00000000E+00       2.89668601E+00
+   4       3.09290004E+00       3.00000000E+00       4.30331065E+00
+   5       4.49458744E-01       3.00000000E+00       3.16742285E+00
+   6       4.49432626E-01       3.00000000E+00       4.03257632E+00
+
+ ---- MD Step     19 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0175
+ Total Energy (Potential + Kinetic) =       0.2760
+ Instant Temperature =   10296.04 K
+ Total Kinetic Energy =     0.293451
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -1.86324987E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.03052886E+00       3.00000000E+00       2.92751844E+00
+   2       2.03052990E+00       3.00000000E+00       4.27248187E+00
+   3       3.10524250E+00       3.00000000E+00       2.88426212E+00
+   4       3.10528303E+00       3.00000000E+00       4.31573399E+00
+   5       4.10127605E-01       3.00000000E+00       3.19313629E+00
+   6       4.10100402E-01       3.00000000E+00       4.00686279E+00
+
+ ---- MD Step     20 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0297
+ Total Energy (Potential + Kinetic) =       0.2758
+ Instant Temperature =   10720.31 K
+ Total Kinetic Energy =     0.305543
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -2.32765638E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.03230257E+00       3.00000000E+00       2.92141470E+00
+   2       2.03230379E+00       3.00000000E+00       4.27858565E+00
+   3       3.11697057E+00       3.00000000E+00       2.87131368E+00
+   4       3.11701284E+00       3.00000000E+00       4.32868183E+00
+   5       3.70241918E-01       3.00000000E+00       3.21957741E+00
+   6       3.70213717E-01       3.00000000E+00       3.98042159E+00
+
+ ---- MD Step     21 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0371
+ Total Energy (Potential + Kinetic) =       0.2757
+ Instant Temperature =   10975.29 K
+ Total Kinetic Energy =     0.312810
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -2.38925326E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.03415820E+00       3.00000000E+00       2.91521694E+00
+   2       2.03415962E+00       3.00000000E+00       4.28478345E+00
+   3       3.12789897E+00       3.00000000E+00       2.85789192E+00
+   4       3.12794276E+00       3.00000000E+00       4.34210296E+00
+   5       3.29855396E-01       3.00000000E+00       3.24580211E+00
+   6       3.29826219E-01       3.00000000E+00       3.95419679E+00
+
+ ---- MD Step     22 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0381
+ Total Energy (Potential + Kinetic) =       0.2756
+ Instant Temperature =   11006.32 K
+ Total Kinetic Energy =     0.313694
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -1.99319866E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.03610050E+00       3.00000000E+00       2.90894152E+00
+   2       2.03610213E+00       3.00000000E+00       4.29105892E+00
+   3       3.13789925E+00       3.00000000E+00       2.84404914E+00
+   4       3.13794435E+00       3.00000000E+00       4.35594507E+00
+   5       2.89021192E-01       3.00000000E+00       3.27054137E+00
+   6       2.88990956E-01       3.00000000E+00       3.92945744E+00
+
+ ---- MD Step     23 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0318
+ Total Energy (Potential + Kinetic) =       0.2756
+ Instant Temperature =   10785.36 K
+ Total Kinetic Energy =     0.307397
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -1.19879981E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.03813316E+00       3.00000000E+00       2.90260394E+00
+   2       2.03813502E+00       3.00000000E+00       4.29739655E+00
+   3       3.14686077E+00       3.00000000E+00       2.82983803E+00
+   4       3.14690695E+00       3.00000000E+00       4.37015548E+00
+   5       2.47791517E-01       3.00000000E+00       3.29221799E+00
+   6       2.47759976E-01       3.00000000E+00       3.90778074E+00
+
+ ---- MD Step     24 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0191
+ Total Energy (Potential + Kinetic) =       0.2758
+ Instant Temperature =   10348.14 K
+ Total Kinetic Energy =     0.294935
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -2.40076233E+00
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.04025888E+00       3.00000000E+00       2.89621883E+00
+   2       2.04026100E+00       3.00000000E+00       4.30378171E+00
+   3       3.15468998E+00       3.00000000E+00       2.81531095E+00
+   4       3.15473701E+00       3.00000000E+00       4.38468185E+00
+   5       2.06217015E-01       3.00000000E+00       3.30906296E+00
+   6       2.06183710E-01       3.00000000E+00       3.89093569E+00
+
+ ---- MD Step     25 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0038
+ Total Energy (Potential + Kinetic) =       0.2762
+ Instant Temperature =    9825.44 K
+ Total Kinetic Energy =     0.280038
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   4.90210069E+00
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.04247951E+00       3.00000000E+00       2.88979997E+00
+   2       2.04248189E+00       3.00000000E+00       4.31020062E+00
+   3       3.16130957E+00       3.00000000E+00       2.80051931E+00
+   4       3.16135721E+00       3.00000000E+00       4.39947273E+00
+   5       1.64346074E-01       3.00000000E+00       3.31937396E+00
+   6       1.64310290E-01       3.00000000E+00       3.88062461E+00
+
+ ---- MD Step     26 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0078
+ Total Energy (Potential + Kinetic) =       0.2766
+ Instant Temperature =    9431.18 K
+ Total Kinetic Energy =     0.268801
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   6.05047333E+00
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.04479607E+00       3.00000000E+00       2.88336028E+00
+   2       2.04479875E+00       3.00000000E+00       4.31664037E+00
+   3       3.16665757E+00       3.00000000E+00       2.78551316E+00
+   4       3.16670559E+00       3.00000000E+00       4.41447812E+00
+   5       1.22224115E-01       3.00000000E+00       3.32192328E+00
+   6       1.22184894E-01       3.00000000E+00       3.87807520E+00
+
+ ---- MD Step     27 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0096
+ Total Energy (Potential + Kinetic) =       0.2767
+ Instant Temperature =    9371.54 K
+ Total Kinetic Energy =     0.267101
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -1.59718653E-01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.04720895E+00       3.00000000E+00       2.87691178E+00
+   2       2.04721194E+00       3.00000000E+00       4.32308892E+00
+   3       3.17068650E+00       3.00000000E+00       2.77034078E+00
+   4       3.17073467E+00       3.00000000E+00       4.42964973E+00
+   5       7.98929426E-02       3.00000000E+00       3.31638870E+00
+   6       7.98491723E-02       3.00000000E+00       3.88360970E+00
+
+ ---- MD Step     28 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0003
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =    9709.81 K
+ Total Kinetic Energy =     0.276742
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -1.13043491E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.04971789E+00       3.00000000E+00       2.87046566E+00
+   2       2.04972120E+00       3.00000000E+00       4.32953510E+00
+   3       3.17336260E+00       3.00000000E+00       2.75504844E+00
+   4       3.17341068E+00       3.00000000E+00       4.44494127E+00
+   5       3.73902666E-02       3.00000000E+00       3.30349454E+00
+   6       3.73408401E-02       3.00000000E+00       3.89650378E+00
+
+ ---- MD Step     29 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0180
+ Total Energy (Potential + Kinetic) =       0.2761
+ Instant Temperature =   10318.39 K
+ Total Kinetic Energy =     0.294088
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -2.31204968E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.05232207E+00       3.00000000E+00       2.86403222E+00
+   2       2.05232574E+00       3.00000000E+00       4.33596859E+00
+   3       3.17466528E+00       3.00000000E+00       2.73968026E+00
+   4       3.17471305E+00       3.00000000E+00       4.46030864E+00
+   5       5.25057073E-03       3.00000000E+00       3.28472520E+00
+   6       5.30660586E-03       3.00000000E+00       3.91527303E+00
+
+ ---- MD Step     30 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0368
+ Total Energy (Potential + Kinetic) =       0.2760
+ Instant Temperature =   10977.11 K
+ Total Kinetic Energy =     0.312862
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -3.14357573E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.05502048E+00       3.00000000E+00       2.85762082E+00
+   2       2.05502451E+00       3.00000000E+00       4.34238004E+00
+   3       3.17458733E+00       3.00000000E+00       2.72427859E+00
+   4       3.17463456E+00       3.00000000E+00       4.47570951E+00
+   5       4.78914081E-02       3.00000000E+00       3.26187413E+00
+   6       4.79540518E-02       3.00000000E+00       3.93812403E+00
+
+ ---- MD Step     31 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0501
+ Total Energy (Potential + Kinetic) =       0.2759
+ Instant Temperature =   11437.97 K
+ Total Kinetic Energy =     0.325997
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -3.57319123E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.05781362E+00       3.00000000E+00       2.85123915E+00
+   2       2.05781804E+00       3.00000000E+00       4.34876177E+00
+   3       3.17313850E+00       3.00000000E+00       2.70888576E+00
+   4       3.17318497E+00       3.00000000E+00       4.49110153E+00
+   5       9.03991283E-02       3.00000000E+00       3.23668002E+00
+   6       9.04687808E-02       3.00000000E+00       3.96331806E+00
+
+ ---- MD Step     32 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0569
+ Total Energy (Potential + Kinetic) =       0.2759
+ Instant Temperature =   11679.65 K
+ Total Kinetic Energy =     0.332885
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -3.59822824E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.06070126E+00       3.00000000E+00       2.84489424E+00
+   2       2.06070609E+00       3.00000000E+00       4.35510674E+00
+   3       3.17034113E+00       3.00000000E+00       2.69354150E+00
+   4       3.17038664E+00       3.00000000E+00       4.50644498E+00
+   5       1.32755215E-01       3.00000000E+00       3.21063929E+00
+   6       1.32832004E-01       3.00000000E+00       3.98935872E+00
+
+ ---- MD Step     33 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0573
+ Total Energy (Potential + Kinetic) =       0.2761
+ Instant Temperature =   11697.90 K
+ Total Kinetic Energy =     0.333405
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -3.30179107E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.06368241E+00       3.00000000E+00       2.83859250E+00
+   2       2.06368766E+00       3.00000000E+00       4.36140853E+00
+   3       3.16623033E+00       3.00000000E+00       2.67828278E+00
+   4       3.16627467E+00       3.00000000E+00       4.52170290E+00
+   5       1.74940289E-01       3.00000000E+00       3.18493458E+00
+   6       1.75024100E-01       3.00000000E+00       4.01506336E+00
+
+ ---- MD Step     34 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0526
+ Total Energy (Potential + Kinetic) =       0.2762
+ Instant Temperature =   11536.89 K
+ Total Kinetic Energy =     0.328816
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -2.79172102E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.06675535E+00       3.00000000E+00       2.83233980E+00
+   2       2.06676104E+00       3.00000000E+00       4.36766129E+00
+   3       3.16085409E+00       3.00000000E+00       2.66314363E+00
+   4       3.16089708E+00       3.00000000E+00       4.53684123E+00
+   5       2.16933975E-01       3.00000000E+00       3.16044415E+00
+   6       2.17024507E-01       3.00000000E+00       4.03955372E+00
+
+ ---- MD Step     35 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0445
+ Total Energy (Potential + Kinetic) =       0.2763
+ Instant Temperature =   11255.73 K
+ Total Kinetic Energy =     0.320803
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -2.16557514E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.06991759E+00       3.00000000E+00       2.82614145E+00
+   2       2.06992373E+00       3.00000000E+00       4.37385970E+00
+   3       3.15427344E+00       3.00000000E+00       2.64815497E+00
+   4       3.15431490E+00       3.00000000E+00       4.55182908E+00
+   5       2.58714639E-01       3.00000000E+00       3.13778983E+00
+   6       2.58811449E-01       3.00000000E+00       4.06220797E+00
+
+ ---- MD Step     36 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0345
+ Total Energy (Potential + Kinetic) =       0.2764
+ Instant Temperature =   10908.59 K
+ Total Kinetic Energy =     0.310909
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -1.49749209E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.07316593E+00       3.00000000E+00       2.82000226E+00
+   2       2.07317254E+00       3.00000000E+00       4.37999894E+00
+   3       3.14656255E+00       3.00000000E+00       2.63334431E+00
+   4       3.14660234E+00       3.00000000E+00       4.56663894E+00
+   5       3.00258994E-01       3.00000000E+00       3.11739456E+00
+   6       3.00361533E-01       3.00000000E+00       4.08260318E+00
+
+ ---- MD Step     37 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0239
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =   10536.96 K
+ Total Kinetic Energy =     0.300317
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -8.37423583E+00
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.07649648E+00       3.00000000E+00       2.81392662E+00
+   2       2.07650358E+00       3.00000000E+00       4.38607464E+00
+   3       3.13780871E+00       3.00000000E+00       2.61873547E+00
+   4       3.13784670E+00       3.00000000E+00       4.58124698E+00
+   5       3.41541553E-01       3.00000000E+00       3.09953495E+00
+   6       3.41649194E-01       3.00000000E+00       4.10046272E+00
+
+ ---- MD Step     38 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0133
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =   10169.01 K
+ Total Kinetic Energy =     0.289830
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =  -2.15397457E+00
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.07990472E+00       3.00000000E+00       2.80791845E+00
+   2       2.07991231E+00       3.00000000E+00       4.39208286E+00
+   3       3.12811221E+00       3.00000000E+00       2.60434823E+00
+   4       3.12814830E+00       3.00000000E+00       4.59563342E+00
+   5       3.82533935E-01       3.00000000E+00       3.08438379E+00
+   6       3.82645998E-01       3.00000000E+00       4.11561382E+00
+
+ ---- MD Step     39 ----
+ Potential Energy (MD mechanical energy, Hartree) =      -0.0034
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =    9821.74 K
+ Total Kinetic Energy =     0.279932
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   3.53164796E+00
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.08338555E+00       3.00000000E+00       2.80198133E+00
+   2       2.08339364E+00       3.00000000E+00       4.39802003E+00
+   3       3.11758592E+00       3.00000000E+00       2.59019800E+00
+   4       3.11762004E+00       3.00000000E+00       4.60978286E+00
+   5       4.23204069E-01       3.00000000E+00       3.07204199E+00
+   6       4.23319830E-01       3.00000000E+00       4.12795556E+00
+
+ ---- MD Step     40 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0056
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =    9504.02 K
+ Total Kinetic Energy =     0.270877
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   8.62753903E+00
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.08693342E+00       3.00000000E+00       2.79611848E+00
+   2       2.08694202E+00       3.00000000E+00       4.40388294E+00
+   3       3.10635462E+00       3.00000000E+00       2.57629477E+00
+   4       3.10638674E+00       3.00000000E+00       4.62368530E+00
+   5       4.63515385E-01       3.00000000E+00       3.06256151E+00
+   6       4.63634091E-01       3.00000000E+00       4.13743599E+00
+
+ ---- MD Step     41 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0137
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =    9219.08 K
+ Total Kinetic Energy =     0.262756
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   1.31408078E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.09054241E+00       3.00000000E+00       2.79033275E+00
+   2       2.09055153E+00       3.00000000E+00       4.40966871E+00
+   3       3.09455446E+00       3.00000000E+00       2.56264425E+00
+   4       3.09458458E+00       3.00000000E+00       4.63733504E+00
+   5       5.03425548E-01       3.00000000E+00       3.05596159E+00
+   6       5.03546420E-01       3.00000000E+00       4.14403587E+00
+
+ ---- MD Step     42 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0209
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =    8966.56 K
+ Total Kinetic Energy =     0.255559
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   1.71144533E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.09420642E+00       3.00000000E+00       2.78462669E+00
+   2       2.09421606E+00       3.00000000E+00       4.41537483E+00
+   3       3.08233156E+00       3.00000000E+00       2.54924669E+00
+   4       3.08235974E+00       3.00000000E+00       4.65073185E+00
+   5       5.42885537E-01       3.00000000E+00       3.05223942E+00
+   6       5.43007779E-01       3.00000000E+00       4.14775799E+00
+
+ ---- MD Step     43 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0273
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =    8744.15 K
+ Total Kinetic Energy =     0.249220
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   2.06089489E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.09791928E+00       3.00000000E+00       2.77900251E+00
+   2       2.09792943E+00       3.00000000E+00       4.42099906E+00
+   3       3.06984059E+00       3.00000000E+00       2.53609674E+00
+   4       3.06986692E+00       3.00000000E+00       4.66388105E+00
+   5       5.81838583E-01       3.00000000E+00       3.05137705E+00
+   6       5.81961378E-01       3.00000000E+00       4.14862032E+00
+
+ ---- MD Step     44 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0328
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =    8548.51 K
+ Total Kinetic Energy =     0.243644
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   2.36903486E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.10167494E+00       3.00000000E+00       2.77346209E+00
+   2       2.10168561E+00       3.00000000E+00       4.42653953E+00
+   3       3.05724299E+00       3.00000000E+00       2.52318330E+00
+   4       3.05726759E+00       3.00000000E+00       4.67679375E+00
+   5       6.20219126E-01       3.00000000E+00       3.05334523E+00
+   6       6.20341650E-01       3.00000000E+00       4.14665208E+00
+
+ ---- MD Step     45 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0378
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =    8375.97 K
+ Total Kinetic Energy =     0.238726
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   2.64236686E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.10546768E+00       3.00000000E+00       2.76800697E+00
+   2       2.10547886E+00       3.00000000E+00       4.43199470E+00
+   3       3.04470478E+00       3.00000000E+00       2.51048940E+00
+   4       3.04472784E+00       3.00000000E+00       4.68948689E+00
+   5       6.57951942E-01       3.00000000E+00       3.05810482E+00
+   6       6.58073359E-01       3.00000000E+00       4.14189242E+00
+
+ ---- MD Step     46 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0421
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =    8222.86 K
+ Total Kinetic Energy =     0.234362
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   2.88706116E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.10929231E+00       3.00000000E+00       2.76263827E+00
+   2       2.10930400E+00       3.00000000E+00       4.43736345E+00
+   3       3.03239456E+00       3.00000000E+00       2.49799326E+00
+   4       3.03241631E+00       3.00000000E+00       4.70198227E+00
+   5       6.94951061E-01       3.00000000E+00       3.06560611E+00
+   6       6.95070535E-01       3.00000000E+00       4.13439103E+00
+
+ ---- MD Step     47 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0460
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =    8085.68 K
+ Total Kinetic Energy =     0.230453
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   3.10928749E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.11314431E+00       3.00000000E+00       2.75735670E+00
+   2       2.11315649E+00       3.00000000E+00       4.44264508E+00
+   3       3.02048050E+00       3.00000000E+00       2.48566689E+00
+   4       3.02050121E+00       3.00000000E+00       4.71430787E+00
+   5       7.31119889E-01       3.00000000E+00       3.07578549E+00
+   6       7.31236586E-01       3.00000000E+00       4.12421152E+00
+
+ ---- MD Step     48 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0496
+ Total Energy (Potential + Kinetic) =       0.2765
+ Instant Temperature =    7961.04 K
+ Total Kinetic Energy =     0.226900
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   3.31604114E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.11702005E+00       3.00000000E+00       2.75216244E+00
+   2       2.11703270E+00       3.00000000E+00       4.44783940E+00
+   3       3.00912783E+00       3.00000000E+00       2.47347717E+00
+   4       3.00914783E+00       3.00000000E+00       4.72649681E+00
+   5       7.66350904E-01       3.00000000E+00       3.08855971E+00
+   6       7.66464005E-01       3.00000000E+00       4.11143712E+00
+
+ ---- MD Step     49 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0528
+ Total Energy (Potential + Kinetic) =       0.2764
+ Instant Temperature =    7844.94 K
+ Total Kinetic Energy =     0.223591
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   3.51666334E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.12091689E+00       3.00000000E+00       2.74705512E+00
+   2       2.12093000E+00       3.00000000E+00       4.45294679E+00
+   3       2.99849622E+00       3.00000000E+00       2.46138635E+00
+   4       2.99851587E+00       3.00000000E+00       4.73858681E+00
+   5       8.00526115E-01       3.00000000E+00       3.10381677E+00
+   6       8.00634831E-01       3.00000000E+00       4.09617980E+00
+
+ ---- MD Step     50 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0560
+ Total Energy (Potential + Kinetic) =       0.2764
+ Instant Temperature =    7732.09 K
+ Total Kinetic Energy =     0.220375
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   3.72512494E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.12483334E+00       3.00000000E+00       2.74203369E+00
+   2       2.12484688E+00       3.00000000E+00       4.45796829E+00
+   3       2.98873697E+00       3.00000000E+00       2.44935284E+00
+   4       2.98875671E+00       3.00000000E+00       4.75061944E+00
+   5       8.33518134E-01       3.00000000E+00       3.12140237E+00
+   6       8.33621726E-01       3.00000000E+00       4.07859386E+00
+
+ ---- MD Step     51 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0594
+ Total Energy (Potential + Kinetic) =       0.2764
+ Instant Temperature =    7614.53 K
+ Total Kinetic Energy =     0.217024
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   3.96301482E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.12876904E+00       3.00000000E+00       2.73709639E+00
+   2       2.12878299E+00       3.00000000E+00       4.46290569E+00
+   3       2.97999055E+00       3.00000000E+00       2.43733205E+00
+   4       2.98001083E+00       3.00000000E+00       4.76263926E+00
+   5       8.65191992E-01       3.00000000E+00       3.14110070E+00
+   6       8.65289789E-01       3.00000000E+00       4.05889508E+00
+
+ ---- MD Step     52 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0632
+ Total Energy (Potential + Kinetic) =       0.2763
+ Instant Temperature =    7480.13 K
+ Total Kinetic Energy =     0.213193
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   4.26278662E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.13272483E+00       3.00000000E+00       2.73224067E+00
+   2       2.13273915E+00       3.00000000E+00       4.46776151E+00
+   3       2.97238375E+00       3.00000000E+00       2.42527656E+00
+   4       2.97240508E+00       3.00000000E+00       4.77469368E+00
+   5       8.95407711E-01       3.00000000E+00       3.16260843E+00
+   6       8.95499147E-01       3.00000000E+00       4.03738677E+00
+
+ ---- MD Step     53 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0679
+ Total Energy (Potential + Kinetic) =       0.2763
+ Instant Temperature =    7310.60 K
+ Total Kinetic Energy =     0.208362
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   4.66974920E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.13670261E+00       3.00000000E+00       2.72746315E+00
+   2       2.13671725E+00       3.00000000E+00       4.47253916E+00
+   3       2.96602822E+00       3.00000000E+00       2.41313989E+00
+   4       2.96605113E+00       3.00000000E+00       4.78682911E+00
+   5       9.24023473E-01       3.00000000E+00       3.18550064E+00
+   6       9.24108116E-01       3.00000000E+00       4.01449383E+00
+
+ ---- MD Step     54 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0744
+ Total Energy (Potential + Kinetic) =       0.2762
+ Instant Temperature =    7080.57 K
+ Total Kinetic Energy =     0.201805
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   5.23997988E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.14070522E+00       3.00000000E+00       2.72275964E+00
+   2       2.14072014E+00       3.00000000E+00       4.47724281E+00
+   3       2.96101817E+00       3.00000000E+00       2.40087675E+00
+   4       2.96104323E+00       3.00000000E+00       4.79909083E+00
+   5       9.50899747E-01       3.00000000E+00       3.20919072E+00
+   6       9.50977340E-01       3.00000000E+00       3.99080285E+00
+
+ ---- MD Step     55 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0835
+ Total Energy (Potential + Kinetic) =       0.2761
+ Instant Temperature =    6759.04 K
+ Total Kinetic Energy =     0.192641
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   6.02920245E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.14473631E+00       3.00000000E+00       2.71812527E+00
+   2       2.14475145E+00       3.00000000E+00       4.48187735E+00
+   3       2.95742868E+00       3.00000000E+00       2.38844481E+00
+   4       2.95745650E+00       3.00000000E+00       4.81152113E+00
+   5       9.75903456E-01       3.00000000E+00       3.23288949E+00
+   6       9.75973956E-01       3.00000000E+00       3.96710300E+00
+
+ ---- MD Step     56 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.0961
+ Total Energy (Potential + Kinetic) =       0.2761
+ Instant Temperature =    6315.74 K
+ Total Kinetic Energy =     0.180007
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   7.06751614E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.14880012E+00       3.00000000E+00       2.71355461E+00
+   2       2.14881542E+00       3.00000000E+00       4.48644822E+00
+   3       2.95531486E+00       3.00000000E+00       2.37580709E+00
+   4       2.95534604E+00       3.00000000E+00       4.82415691E+00
+   5       9.98912311E-01       3.00000000E+00       3.25557595E+00
+   6       9.98975925E-01       3.00000000E+00       3.94441528E+00
+
+ ---- MD Step     57 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.1126
+ Total Energy (Potential + Kinetic) =       0.2761
+ Instant Temperature =    5735.32 K
+ Total Kinetic Energy =     0.163464
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   8.31994840E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.15290127E+00       3.00000000E+00       2.70904190E+00
+   2       2.15291664E+00       3.00000000E+00       4.49096116E+00
+   3       2.95471095E+00       3.00000000E+00       2.36293340E+00
+   4       2.95474613E+00       3.00000000E+00       4.83702835E+00
+   5       1.01981861E+00       3.00000000E+00       3.27600240E+00
+   6       1.01987582E+00       3.00000000E+00       3.92398738E+00
+
+ ---- MD Step     58 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.1326
+ Total Energy (Potential + Kinetic) =       0.2762
+ Instant Temperature =    5038.95 K
+ Total Kinetic Energy =     0.143617
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   9.64741540E+01
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.15704459E+00       3.00000000E+00       2.70458139E+00
+   2       2.15705997E+00       3.00000000E+00       4.49542193E+00
+   3       2.95563012E+00       3.00000000E+00       2.34980165E+00
+   4       2.95566993E+00       3.00000000E+00       4.85015750E+00
+   5       1.03853214E+00       3.00000000E+00       3.29276368E+00
+   6       1.03858371E+00       3.00000000E+00       3.90722449E+00
+
+ ---- MD Step     59 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.1537
+ Total Energy (Potential + Kinetic) =       0.2764
+ Instant Temperature =    4304.85 K
+ Total Kinetic Energy =     0.122694
+ full velocity update
+ FUNCTION (Heat of formation, kcal/mol) =   1.08030772E+02
+ Atom       X(A)            Y(A)            Z(A)
+   1       2.16123503E+00       3.00000000E+00       2.70016760E+00
+   2       2.16125034E+00       3.00000000E+00       4.49983602E+00
+   3       2.95806502E+00       3.00000000E+00       2.33639958E+00
+   4       2.95811009E+00       3.00000000E+00       4.86355657E+00
+   5       1.05498190E+00       3.00000000E+00       3.30445735E+00
+   6       1.05502883E+00       3.00000000E+00       3.89552904E+00
+
+ ---- MD Step     60 ----
+ Potential Energy (MD mechanical energy, Hartree) =       0.1722
+ Total Energy (Potential + Kinetic) =       0.2767
+ Instant Temperature =    3668.62 K
+ Total Kinetic Energy =     0.104561
+
+ Actual simulated time = 12.000 fs (nominal dt = 0.2000 fs, SCF-rejected steps = 0, energy-jump rejections = 0)
+
+==================== MD SIMULATION FINISHED ====================
+
+ **********************
+ *                    *
+ * JOB ENDED NORMALLY *
+ *                    *
+ **********************
+
+
+
+ TOTAL JOB TIME:             0.03 SECONDS
+
+ == MOPAC DONE ==

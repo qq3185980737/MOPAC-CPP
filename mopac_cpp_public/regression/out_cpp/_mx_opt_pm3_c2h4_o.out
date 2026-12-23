@@ -1,27 +1,187 @@
+ *******************************************************************************
+ ** Site#:  999         For non-commercial use only     Version 16.013W 64BITS**
+ *******************************************************************************
+ ** Cite this program as: MOPAC2016, Version: 16.013W, James J. P. Stewart,   **
+ ** Stewart Computational Chemistry, web-site: HTTP://OpenMOPAC.net.          **
+ *******************************************************************************
+ **                                                                           **
+ **                                MOPAC2016                                  **
+ **                                                                           **
+ *******************************************************************************
+
+                              PM3 CALCULATION RESULTS
+
+
+ *******************************************************************************
+ *  CALCULATION DONE:                                Wed Dec 23 22:15:03 2026  *
+ *  PM3        - The PM3 Hamiltonian to be used
+ *  EF         - USE EF ROUTINE FOR MINIMUM SEARCH
+ *  T=         - A TIME OF 172800.0 SECONDS REQUESTED
+ *  DUMP=N     - RESTART FILE WRITTEN EVERY  7200.000 SECONDS
+ *******************************************************************************
+PM3 EF
+ pm3_c2h4 geometry optimization
  
-**                          MOPAC (16.013)        Days remaining 123         **
-********************************************************************************
-Preparing to read the following MOPAC file: 
-D:\mopac\_full_cmp\cur\_mx_opt_pm3_c2h4_o.mop
-EFG-C1 funct=403106602A7BE700
-EFG-C1 g1=BE0C2667FFFFFFFF
-EFG-C1 g2=0000000000000000
-EFG-C1 g3=403C2FDA1F28C1FE
-EFG-C1 g4=3E1C266C00000000
-EFG-C1 g5=0000000000000000
-EFG-C1 g6=C03C2FDA1EFB0393
-EFG-C1 g7=3FE2F9DF27FBEA00
-EFG-C1 g8=0000000000000000
-EFG-C1 g9=C011E8797D0921A7
-EFG-C1 g10=BFE2F9DF27FBEA00
-EFM-C mxstep=2000 nstep=1 iprnt=3
-EFM-C mxstep=2000 nstep=2 iprnt=3
-EFM-C mxstep=2000 nstep=3 iprnt=3
-EFM-C mxstep=2000 nstep=4 iprnt=3
-EFM-C mxstep=2000 nstep=5 iprnt=3
- Job: D:\mopac\_full_cmp\cur\_mx_opt_pm3_c2h4_o
-Final heat of formation =         16.60896 kcal/mol
-GRADIENT NORM           =          0.37079
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       C          0.00000000  *   0.00000000  *   0.66800000  *
+     2       C          0.00000000  *   0.00000000  *  -0.66800000  *
+     3       H          0.92400000  *   0.00000000  *   1.23200000  *
+     4       H         -0.92400000  *   0.00000000  *   1.23200000  *
+     5       H          0.92400000  *   0.00000000  *  -1.23200000  *
+     6       H         -0.92400000  *   0.00000000  *  -1.23200000  *
 
 
-MOPAC Job: "D:\mopac\_full_cmp\cur\_mx_opt_pm3_c2h4_o.mop" ended normally on Wed Oct 14 13:21:24 2026
+
+          CARTESIAN COORDINATES 
+
+    NO.       ATOM         X         Y         Z
+
+     1         C        0.0000    0.0000    0.6680
+     2         C        0.0000    0.0000   -0.6680
+     3         H        0.9240    0.0000    1.2320
+     4         H       -0.9240    0.0000    1.2320
+     5         H        0.9240    0.0000   -1.2320
+     6         H       -0.9240    0.0000   -1.2320
+
+  H: (PM3): J. J. P. STEWART, J. COMP. CHEM. 10, 209 (1989).
+  C: (PM3): J. J. P. STEWART, J. COMP. CHEM. 10, 209 (1989).
+
+           Empirical Formula: C2 H4  =     6 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   D2h 
+
+
+      RHF CALCULATION, NO. OF DOUBLY OCCUPIED LEVELS = 6
+
+
+          DIAGONAL MATRIX USED AS START HESSIAN
+ CYCLE:     1 TIME:   0.002 TIME LEFT:  2.00D  GRAD.:    40.867 HEAT:       17.0249
+ CYCLE:     2 TIME:   0.002 TIME LEFT:  2.00D  GRAD.:     9.988 HEAT:      16.80026
+ CYCLE:     3 TIME:   0.000 TIME LEFT:  2.00D  GRAD.:     6.674 HEAT:      16.72286
+ CYCLE:     4 TIME:   0.000 TIME LEFT:  2.00D  GRAD.:     4.179 HEAT:      16.64246
+ CYCLE:     5 TIME:   0.000 TIME LEFT:  2.00D  GRAD.:     1.197 HEAT:      16.60986
+ CYCLE:     6 TIME:   0.000 TIME LEFT:  2.00D  GRAD.:     0.367 HEAT:      16.60896
+
+ GRADIENT =  0.36734  IS LESS THAN CUTOFF =  1.00000
+
+
+ -------------------------------------------------------------------------------
+PM3 EF
+ pm3_c2h4 geometry optimization
+ 
+
+
+     GEOMETRY OPTIMISED USING EIGENVECTOR FOLLOWING (EF).
+     SCF FIELD WAS ACHIEVED
+
+
+                              PM3 CALCULATION
+                                                       MOPAC2016 (Version: 16.013W)
+                                                       Wed Dec 23 22:15:03 2026
+
+
+
+
+          FINAL HEAT OF FORMATION =         16.60896 KCAL/MOL =      69.49190 KJ/MOL
+
+
+          TOTAL ENERGY            =       -297.89131 EV
+          ELECTRONIC ENERGY       =       -722.53102 EV  POINT GROUP:     D2h 
+          CORE-CORE REPULSION     =        424.63970 EV
+          COSMO AREA              =         71.41 SQUARE ANGSTROMS
+          COSMO VOLUME            =         53.10 CUBIC ANGSTROMS
+          GRADIENT NORM           =          0.36734
+
+          IONIZATION POTENTIAL    =         10.641578 EV
+          HOMO LUMO ENERGIES (EV) =        -10.642  1.228
+          NO. OF FILLED LEVELS    =          6
+          MOLECULAR WEIGHT        =         28.0536
+
+          MOLECULAR DIMENSIONS (Angstroms)
+
+            Atom       Atom       Distance
+            H     6    H     3     3.09861
+            H     5    H     4     2.94559
+            C     1    H     4     0.00000
+
+
+          SCF CALCULATIONS        =         11
+ 
+          WALL-CLOCK TIME         =          0.012 SECONDS
+          COMPUTATION TIME        =          0.012 SECONDS
+
+
+
+
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       C          0.00003267  *   0.00000000  *   0.66106528  *
+     2       C          0.00003241  *   0.00000000  *  -0.66096323  *
+     3       H          0.90974670  *   0.00000000  *   1.25404887  *
+     4       H         -0.90985893  *  -0.00000000  *   1.25389909  *
+     5       H          0.90967611  *  -0.00000000  *  -1.25422456  *
+     6       H         -0.90978856  *   0.00000000  *  -1.25407571  *
+
+                             CARTESIAN COORDINATES
+
+   1    C        0.000032671     0.000000000     0.661065284
+   2    C        0.000032412     0.000000000    -0.660963228
+   3    H        0.909746704     0.000000000     1.254048870
+   4    H       -0.909858926    -0.000000000     1.253899093
+   5    H        0.909676114    -0.000000000    -1.254224563
+   6    H       -0.909788564     0.000000000    -1.254075707
+
+
+           Empirical Formula: C2 H4  =     6 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   D2h 
+
+
+                  EIGENVALUES
+ -32.94935 -20.99322 -16.14216 -15.23177 -11.94340 -10.64158   1.22803   3.62899
+   3.88280   4.21826   5.48812   5.74386
+
+
+              NET ATOMIC CHARGES AND DIPOLE CONTRIBUTIONS
+
+  ATOM NO.   TYPE          CHARGE      No. of ELECS.   s-Pop       p-Pop       
+    1          C          -0.152530        4.1525     1.18067     2.97186
+    2          C          -0.152583        4.1526     1.18070     2.97188
+    3          H           0.076293        0.9237     0.92371
+    4          H           0.076278        0.9237     0.92372
+    5          H           0.076278        0.9237     0.92372
+    6          H           0.076264        0.9237     0.92374
+ DIPOLE           X         Y         Z       TOTAL
+ POINT-CHG.    -0.000    -0.000     0.000     0.000
+ HYBRID        -0.000    -0.000    -0.000     0.000
+ SUM           -0.000    -0.000    -0.000     0.000
+
+
+          ATOMIC ORBITAL ELECTRON POPULATIONS
+
+     Atom    s        px        py        pz   
+    1  C   1.18067   1.00890   1.00000   0.96296
+    2  C   1.18070   1.00892   1.00000   0.96296
+    3  H   0.92371
+    4  H   0.92372
+    5  H   0.92372
+    6  H   0.92374
+
+ **********************
+ *                    *
+ * JOB ENDED NORMALLY *
+ *                    *
+ **********************
+
+
+
+ TOTAL JOB TIME:             0.02 SECONDS
+
+ == MOPAC DONE ==

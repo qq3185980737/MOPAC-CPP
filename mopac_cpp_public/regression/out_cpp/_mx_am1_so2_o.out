@@ -1,12 +1,157 @@
+ *******************************************************************************
+ ** Site#:  999         For non-commercial use only     Version 16.013W 64BITS**
+ *******************************************************************************
+ ** Cite this program as: MOPAC2016, Version: 16.013W, James J. P. Stewart,   **
+ ** Stewart Computational Chemistry, web-site: HTTP://OpenMOPAC.net.          **
+ *******************************************************************************
+ **                                                                           **
+ **                                MOPAC2016                                  **
+ **                                                                           **
+ *******************************************************************************
+
+                              AM1 CALCULATION RESULTS
+
+
+ *******************************************************************************
+ *  CALCULATION DONE:                                Wed Dec 23 22:14:54 2026  *
+ *  AM1        - The AM1 Hamiltonian to be used
+ *  1SCF       - DO 1 SCF AND THEN STOP 
+ *  T=         - A TIME OF 172800.0 SECONDS REQUESTED
+ *  DUMP=N     - RESTART FILE WRITTEN EVERY  7200.000 SECONDS
+ *******************************************************************************
+AM1 1SCF
+ SO2
  
-**                          MOPAC (16.013)        Days remaining 123         **
-********************************************************************************
-Preparing to read the following MOPAC file: 
-D:\mopac\_full_cmp\cur\_mx_am1_so2_o.mop
- Single point calculation
- Job: D:\mopac\_full_cmp\cur\_mx_am1_so2_o
-Final heat of formation =        -17.35878 kcal/mol
-GRADIENT NORM           =          0.00000
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       S          0.00000000  *   0.00000000  *   0.33000000  *
+     2       O          1.21000000  *   0.00000000  *  -0.16500000  *
+     3       O         -1.21000000  *   0.00000000  *  -0.16500000  *
 
 
-MOPAC Job: "D:\mopac\_full_cmp\cur\_mx_am1_so2_o.mop" ended normally on Wed Oct 14 13:21:16 2026
+
+          CARTESIAN COORDINATES 
+
+    NO.       ATOM         X         Y         Z
+
+     1         S        0.0000    0.0000    0.3300
+     2         O        1.2100    0.0000   -0.1650
+     3         O       -1.2100    0.0000   -0.1650
+
+  O: (AM1): M.J.S. DEWAR ET AL, J. AM. CHEM. SOC. 107 3902-3909 (1985)
+  S: (AM1): M.J.S. DEWAR, Y-C YUAN, INORGANIC CHEMISTRY, 29, 3881:3890,(1990)
+
+           Empirical Formula: O2 S  =     3 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   C2v 
+
+
+      RHF CALCULATION, NO. OF DOUBLY OCCUPIED LEVELS = 9
+
+
+ -------------------------------------------------------------------------------
+AM1 1SCF
+ SO2
+ 
+
+
+     1SCF WAS SPECIFIED, SO BFGS WAS NOT USED
+     SCF FIELD WAS ACHIEVED
+
+
+                              AM1 CALCULATION
+                                                       MOPAC2016 (Version: 16.013W)
+                                                       Wed Dec 23 22:14:54 2026
+
+
+
+
+          FINAL HEAT OF FORMATION =        -17.35878 KCAL/MOL =     -72.62912 KJ/MOL
+
+
+          TOTAL ENERGY            =       -832.72881 EV
+          ELECTRONIC ENERGY       =      -1672.12235 EV  POINT GROUP:     C2v 
+          CORE-CORE REPULSION     =        839.39354 EV
+          COSMO AREA              =         72.39 SQUARE ANGSTROMS
+          COSMO VOLUME            =         54.87 CUBIC ANGSTROMS
+
+          IONIZATION POTENTIAL    =          8.696679 EV
+          HOMO LUMO ENERGIES (EV) =         -8.697  0.052
+          NO. OF FILLED LEVELS    =          9
+          MOLECULAR WEIGHT        =         64.0588
+
+          MOLECULAR DIMENSIONS (Angstroms)
+
+            Atom       Atom       Distance
+            O     3    O     2     2.42000
+            O     2    S     1     0.49500
+            S     1    O     2     0.00000
+
+
+          SCF CALCULATIONS        =          1
+ 
+          WALL-CLOCK TIME         =          0.001 SECONDS
+          COMPUTATION TIME        =          0.001 SECONDS
+
+
+
+
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       S          0.00000000  *   0.00000000  *   0.33000000  *
+     2       O          1.21000000  *   0.00000000  *  -0.16500000  *
+     3       O         -1.21000000  *   0.00000000  *  -0.16500000  *
+
+                             CARTESIAN COORDINATES
+
+   1    S        0.000000000     0.000000000     0.330000000
+   2    O        1.210000000     0.000000000    -0.165000000
+   3    O       -1.210000000     0.000000000    -0.165000000
+
+
+           Empirical Formula: O2 S  =     3 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   C2v 
+
+
+                  EIGENVALUES
+ -40.21130 -38.29488 -19.89666 -18.47086 -17.52802 -16.60996 -13.39034 -13.09829
+  -8.69668   0.05248   1.61929   2.91831
+
+
+              NET ATOMIC CHARGES AND DIPOLE CONTRIBUTIONS
+
+  ATOM NO.   TYPE          CHARGE      No. of ELECS.   s-Pop       p-Pop       
+    1          S           1.695437        4.3046     1.69329     2.61127
+    2          O          -0.847718        6.8477     1.90363     4.94408
+    3          O          -0.847718        6.8477     1.90363     4.94408
+ DIPOLE           X         Y         Z       TOTAL
+ POINT-CHG.    -0.000     0.000     4.031     4.031
+ HYBRID         0.000    -0.000    -2.082     2.082
+ SUM           -0.000    -0.000     1.949     1.949
+
+
+          ATOMIC ORBITAL ELECTRON POPULATIONS
+
+     Atom    s        px        py        pz   
+    1  S   1.69329   0.67518   0.80641   1.12969
+    2  O   1.90363   1.47979   1.59680   1.86750
+    3  O   1.90363   1.47979   1.59680   1.86750
+
+ **********************
+ *                    *
+ * JOB ENDED NORMALLY *
+ *                    *
+ **********************
+
+
+
+ TOTAL JOB TIME:             0.03 SECONDS
+
+ == MOPAC DONE ==

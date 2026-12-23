@@ -1,26 +1,174 @@
+ *******************************************************************************
+ ** Site#:  999         For non-commercial use only     Version 16.013W 64BITS**
+ *******************************************************************************
+ ** Cite this program as: MOPAC2016, Version: 16.013W, James J. P. Stewart,   **
+ ** Stewart Computational Chemistry, web-site: HTTP://OpenMOPAC.net.          **
+ *******************************************************************************
+ **                                                                           **
+ **                                MOPAC2016                                  **
+ **                                                                           **
+ *******************************************************************************
+
+                              PM7 CALCULATION RESULTS
+
+
+ *******************************************************************************
+ *  CALCULATION DONE:                                Wed Dec 23 22:16:00 2026  *
+ *  PM7        - The PM7 Hamiltonian to be used
+ *  T=         - A TIME OF 172800.0 SECONDS REQUESTED
+ *  DUMP=N     - RESTART FILE WRITTEN EVERY  7200.000 SECONDS
+ *******************************************************************************
+PM7
+ NH3 EF gradient-norm fidelity check
  
-**                          MOPAC (16.013)        Days remaining 123         **
-********************************************************************************
-Preparing to read the following MOPAC file: 
-D:\mopac\_full_cmp\cur\_val_ef.mop
-EFG-C1 funct=C00DA19FDBB55800
-EFG-C1 g1=BE7E133B9A8A3CE5
-EFG-C1 g2=BFD67D7EB727A5F9
-EFG-C1 g3=4034B8745453B739
-EFG-C1 g4=3E644E8DD6D495A4
-EFG-C1 g5=4010FC142F5C8630
-EFG-C1 g6=C01BF34143405408
-EFG-C1 g7=C00B53812BFC53DF
-EFG-C1 g8=BFFF4DD734B2E640
-EFG-C1 g9=C01B7EA7FA6160FD
-EFG-C1 g10=400B538114731BEE
-EFM-C mxstep=2000 nstep=1 iprnt=3
-EFM-C mxstep=2000 nstep=2 iprnt=3
-EFM-C mxstep=2000 nstep=3 iprnt=3
-EFM-C mxstep=2000 nstep=4 iprnt=3
- Job: D:\mopac\_full_cmp\cur\_val_ef
-Final heat of formation =         -4.25998 kcal/mol
-GRADIENT NORM           =          0.54630
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       N          5.00000000  *   5.00000000  *   5.20000000  *
+     2       H          5.00000000  *   5.93700000  *   4.81800000  *
+     3       H          4.18900000  *   4.53200000  *   4.81800000  *
+     4       H          5.81100000  *   4.53200000  *   4.81800000  *
 
 
-MOPAC Job: "D:\mopac\_full_cmp\cur\_val_ef.mop" ended normally on Wed Oct 14 13:22:23 2026
+
+          CARTESIAN COORDINATES 
+
+    NO.       ATOM         X         Y         Z
+
+     1         N        5.0000    5.0000    5.2000
+     2         H        5.0000    5.9370    4.8180
+     3         H        4.1890    4.5320    4.8180
+     4         H        5.8110    4.5320    4.8180
+
+ General Reference for PM7:
+ "Optimization of Parameters for Semiempirical Methods VI: More Modifications to the 
+ NDDO Approximations and Re-optimization of Parameters", J. J. P. Stewart, J. Mol. Mod., 1:32, 19 (2013)
+ http://www.springerlink.com/openurl.asp?genre=article&id=doi:10.1007/s00894-012-1667-x
+
+           Empirical Formula: H3 N  =     4 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   C3v 
+
+
+      RHF CALCULATION, NO. OF DOUBLY OCCUPIED LEVELS = 4
+
+
+          DIAGONAL MATRIX USED AS START HESSIAN
+ CYCLE:     1 TIME:   0.001 TIME LEFT:  2.00D  GRAD.:    24.931 HEAT:     -3.703918
+ CYCLE:     2 TIME:   0.000 TIME LEFT:  2.00D  GRAD.:    25.487 HEAT:     -3.838192
+ CYCLE:     3 TIME:   0.000 TIME LEFT:  2.00D  GRAD.:     5.039 HEAT:     -4.247356
+ CYCLE:     4 TIME:   0.000 TIME LEFT:  2.00D  GRAD.:     5.931 HEAT:     -4.247365
+ CYCLE:     5 TIME:   0.000 TIME LEFT:  2.00D  GRAD.:     0.525 HEAT:     -4.259994
+
+ GRADIENT =  0.52499  IS LESS THAN CUTOFF =  1.00000
+
+
+ -------------------------------------------------------------------------------
+PM7
+ NH3 EF gradient-norm fidelity check
+ 
+
+
+     GEOMETRY OPTIMISED USING EIGENVECTOR FOLLOWING (EF).
+     SCF FIELD WAS ACHIEVED
+
+
+                              PM7 CALCULATION
+                                                       MOPAC2016 (Version: 16.013W)
+                                                       Wed Dec 23 22:16:00 2026
+
+
+
+
+          FINAL HEAT OF FORMATION =         -4.26000 KCAL/MOL =     -17.82382 KJ/MOL
+
+
+          TOTAL ENERGY            =       -226.75288 EV
+          ELECTRONIC ENERGY       =       -414.87063 EV  POINT GROUP:     C3v 
+          CORE-CORE REPULSION     =        188.11775 EV
+          COSMO AREA              =         47.32 SQUARE ANGSTROMS
+          COSMO VOLUME            =         30.48 CUBIC ANGSTROMS
+          GRADIENT NORM           =          0.52499
+
+          IONIZATION POTENTIAL    =         10.153303 EV
+          HOMO LUMO ENERGIES (EV) =        -10.153  4.574
+          NO. OF FILLED LEVELS    =          4
+          MOLECULAR WEIGHT        =         17.0304
+
+          MOLECULAR DIMENSIONS (Angstroms)
+
+            Atom       Atom       Distance
+            H     4    H     2     1.63127
+            H     3    H     2     1.41142
+            N     1    H     2     0.32271
+
+
+          SCF CALCULATIONS        =          6
+ 
+          WALL-CLOCK TIME         =          0.010 SECONDS
+          COMPUTATION TIME        =          0.010 SECONDS
+
+
+
+
+   ATOM   CHEMICAL          X               Y               Z
+  NUMBER   SYMBOL      (ANGSTROMS)     (ANGSTROMS)     (ANGSTROMS)
+
+     1       N          5.00000053  *   5.00030043  *   5.17356035  *
+     2       H          4.99998771  *   5.94218634  *   4.85115301  *
+     3       H          4.18547830  *   4.52885688  *   4.85070502  *
+     4       H          5.81453200  *   4.52883681  *   4.85070522  *
+
+                             CARTESIAN COORDINATES
+
+   1    N        5.000000535     5.000300432     5.173560346
+   2    H        4.999987709     5.942186338     4.851153005
+   3    H        4.185478297     4.528856881     4.850705017
+   4    H        5.814531999     4.528836813     4.850705216
+
+
+           Empirical Formula: H3 N  =     4 atoms
+
+
+
+      MOLECULAR POINT GROUP   :   C3v 
+
+
+                  EIGENVALUES
+ -35.78934 -16.23636 -16.22630 -10.15330   4.57383   6.97779   6.98119
+
+
+              NET ATOMIC CHARGES AND DIPOLE CONTRIBUTIONS
+
+  ATOM NO.   TYPE          CHARGE      No. of ELECS.   s-Pop       p-Pop       
+    1          N          -0.726107        5.7261     1.61233     4.11378
+    2          H           0.242292        0.7577     0.75771
+    3          H           0.241904        0.7581     0.75810
+    4          H           0.241911        0.7581     0.75809
+ DIPOLE           X         Y         Z       TOTAL
+ POINT-CHG.     0.000     0.001    -1.125     1.125
+ HYBRID        -0.000    -0.001    -1.061     1.061
+ SUM            0.000    -0.000    -2.186     2.186
+
+
+          ATOMIC ORBITAL ELECTRON POPULATIONS
+
+     Atom    s        px        py        pz   
+    1  N   1.61233   1.19020   1.18976   1.73382
+    2  H   0.75771
+    3  H   0.75810
+    4  H   0.75809
+
+ **********************
+ *                    *
+ * JOB ENDED NORMALLY *
+ *                    *
+ **********************
+
+
+
+ TOTAL JOB TIME:             0.01 SECONDS
+
+ == MOPAC DONE ==
