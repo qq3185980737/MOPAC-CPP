@@ -429,7 +429,9 @@ void fock2(std::vector<double>& f, const std::vector<double>& ptot,
     };
 #ifdef _OPENMP
 
-    // 骞惰绛栫暐锛氭櫘閫氬垎瀛?闈炲鏁拌矾寰勫彲閫?OpenMP锛涜鏂囩敤鐨勭‘瀹氭€ц矾寰?    // 锛圡OPAC_DSPAR锛夋妸鍘熷瓙瀵规寜鍥哄畾椤哄簭鍒嗗埌 NB 涓《銆佸悇妗剁鏈?Fock锛?    // 鏈€鍚庢寜妗跺簭褰掔害锛屼繚璇佷笌绾跨▼鏁版棤鍏炽€傞粯璁わ紙鏃犵幆澧冨彉閲忥級璧颁覆琛屻€?
+    // 并行策略：普通分子、非导数路径可选 OpenMP；论文用的确定性路径
+    // （MOPAC_DSPAR）把原子对按固定顺序分到 NB 个桶、各桶私有 Fock，
+    // 最后按桶序归约，保证与线程数无关。默认（无环境变量）走串行。
     // OpenMP parallel atom-pair loop (molecular, non-derivative, non-periodic,
     // mode != 2 and large enough). Each thread accumulates into a private Fock
 #endif
@@ -440,13 +442,23 @@ void fock2(std::vector<double>& f, const std::vector<double>& ptot,
     // number of buckets (NB=8, independent of the OpenMP thread count); each
     // bucket accumulates a private Fock in the serial sub-order; buckets are
     // merged in fixed order 0..NB-1.  Result is therefore independent of thread
-    // count / scheduling 鈥?deterministic parallel SCF.  The default serial path
+    // count / scheduling, i.e. deterministic parallel SCF.  The default serial path
     // (DSPAR unset) stays bit-identical to the official exe.
-    // Phase-3: DSPAR for the SCF path (mode==2) is experimental.  The one-centre
-    // block cursor (kkend) reproduces the serial result exactly for NB=1, but
-    // NB>1 currently hits an access violation because some scratch buffers used
-    // by work_pair are not thread-safe; it is therefore gated behind
-    // MOPAC_DSPAR_SCF and kept off by default until that audit is done.
+    // Phase-3: DSPAR on the SCF path (mode==2) is opt-in (MOPAC_DSPAR_SCF plus
+    // the MOPAC_DSPAR master switch) and off by default; it never contributes
+    // numbers to the paper.  The one-centre d-block cursor kkend[ii] is exactly
+    // the absolute w-cursor the serial loop passes as kr, so fock1dorbs indexes
+    // the full global w[] the same way as the serial path.  (Before commit
+    // f35d101 each atom's ilim^2 block was copied into a thread-local window
+    // while the absolute cursor was still handed over, so fock1dorbs read past
+    // that window: that was the access violation / divergence seen for NB>1.
+    // The scratch buffers used by work_pair were never the problem.)
+    // The blocks are applied after the pair merge, hence mode==2 is
+    // deterministic and thread-count independent, but not bit-identical to the
+    // serial accumulation order.  Measured on C20H42 PM7 EF (60 SCF passes):
+    // serial 1.33 s vs 1.37 / 1.40 / 1.42 / 1.52 / 1.93 s at 1/2/4/8/16
+    // threads, i.e. it is slower at every thread count - the pair loop is
+    // memory-latency bound and the bucket dispatch loses w[] locality.
     const bool dspar_scf = (mode == 2) &&
                            std::getenv("MOPAC_DSPAR_SCF") != nullptr;
     if (!deriv && (mode == 0 || dspar_scf) && std::getenv("MOPAC_DSPAR")) {
@@ -505,8 +517,8 @@ void fock2(std::vector<double>& f, const std::vector<double>& ptot,
         std::vector<std::vector<double>> fbk(NB, std::vector<double>(fsz, 0.0));
         for (size_t i = 0; i < fsz; ++i) fbk[0][i] = f[i];
         // 3) process buckets in parallel.  Bucket contents depend only on the
-        //    pair set inside the bucket (serial sub-order) 鈥?never on how the
-        //    OpenMP runtime distributes buckets across threads 鈥?and the merge
+        //    pair set inside the bucket (serial sub-order), never on how the
+        //    OpenMP runtime distributes buckets across threads, and the merge
         //    order 0..NB-1 is fixed, so the final Fock is bit-identical for
         //    ANY thread count / scheduling (deterministic parallel SCF).
 #pragma omp parallel
