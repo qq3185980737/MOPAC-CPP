@@ -62,6 +62,23 @@ environment above and reports how many rows reproduce the recorded FINAL HEAT
 `expected.csv` columns: `job`, `code` (`cpp`/`ftn`), `heat_kcal_per_mol`,
 `gradient_norm` (blank for 1SCF), `ef_cycles` (0 for 1SCF), `deck`.
 
+## Table 4 rows 2-4 (projection variants)
+
+Rows 2-4 of Table 4 are not separate decks: they are the same C12H26 deck run
+with the port's diagnostic projection gates switched on, so `run_tables.py`
+does not cover them. `alkanes/expected_table4_variants.csv` records the three
+runs measured on the released binary:
+
+| Variant | Environment | Steps | FINAL HEAT | GNORM |
+|---|---|---:|---:|---:|
+| default (row 1) | (none) | 170 | −66.96812 | 0.98616 |
+| canonicalization | `MOPAC_CANON=1` | 1129 | −66.41945 | 0.97914 |
+| canonicalization + DSPG | `MOPAC_CANON=1 MOPAC_DSPG=1` | 999 | −66.53888 | 0.82073 |
+| DSPG alone | `MOPAC_DSPG=1` | 171 | −66.96845 | 0.90704 |
+
+Both gates are off in the released binary by default (`rsp.cpp`, `ef.cpp`); they
+exist only to make the basis-choice experiment of Section 3.3 reproducible.
+
 ## Reference values worth knowing
 
 | Quantity | C++ port | Fortran reference |

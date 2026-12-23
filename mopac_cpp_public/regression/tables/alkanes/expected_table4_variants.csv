@@ -1,0 +1,5 @@
+variant,env,steps,heat_kcal_per_mol,gnorm,deck
+default,(none),170,-66.96812,0.98616,alkanes/c12h26_alltrans.mop
+canon,MOPAC_CANON=1,1129,-66.41945,0.97914,alkanes/c12h26_alltrans.mop
+canon+dspg,MOPAC_CANON=1;MOPAC_DSPG=1,999,-66.53888,0.82073,alkanes/c12h26_alltrans.mop
+dspg,MOPAC_DSPG=1,171,-66.96845,0.90704,alkanes/c12h26_alltrans.mop
