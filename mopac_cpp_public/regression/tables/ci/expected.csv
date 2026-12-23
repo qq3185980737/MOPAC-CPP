@@ -1,0 +1,9 @@
+job,code,heat_kcal_per_mol,gradient_norm,ef_cycles,deck
+h2o_ci2,cpp,-58.49940,,0,ci/h2o_ci2.mop
+h2o_ci2,ftn,-58.49940,,0,ci/h2o_ci2.mop
+h2o_ci4,cpp,-59.10034,,0,ci/h2o_ci4.mop
+h2o_ci4,ftn,-59.10034,,0,ci/h2o_ci4.mop
+nh3_ci4,cpp,-0.92309,,0,ci/nh3_ci4.mop
+nh3_ci4,ftn,-0.92309,,0,ci/nh3_ci4.mop
+c2h4_ci2,cpp,9.48519,,0,ci/c2h4_ci2.mop
+c2h4_ci2,ftn,9.48519,,0,ci/c2h4_ci2.mop

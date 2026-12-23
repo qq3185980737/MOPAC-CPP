@@ -14,7 +14,7 @@ mtime 2026-12-23 17:32:29), each deck in its own working directory, single-threa
 | Pairwise bit-identical FINAL HEAT | **324** |
 | Differing pairs | 3 |
 | Decks without a reference `.arc` (MD/DRC and the 16 Table 2 decks) | 38 |
-| Table-level decks re-run separately (`regression/tables/`) | 178, all rows reproduce `expected.csv` |
+| Table-level decks re-run separately (`regression/tables/`) | 190, all rows reproduce `expected.csv` (388 runs) |
 | Wall clock for the whole pass | 173.4 s |
 
 Machine-readable detail: `regression_349_summary_20261223.json`

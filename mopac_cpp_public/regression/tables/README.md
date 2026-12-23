@@ -12,6 +12,8 @@ measured on the v1.3.3 build pair (2026-12-23).
 | `alkanes/` | 2 (`c12h26_alltrans.mop`, `c16h34_alltrans.mop`) | Table 4 row 1, Section 3.1 (C12H26), Section 3.2 (C16H34) |
 | `ulp88/` | 89 (`base.mop`, `q00.mop` ... `q87.mop`) + `manifest.txt` | Section 3.2, Figure 2 (88 single-ULP perturbations) |
 | `mozyme/` | 3 (`benzene.mop`, `c12h26.mop`, `h2o.mop`) | Section 3.1, the MOZYME "valid inputs" example |
+| `multiham/` | 12 (PM7/PM6/RM1 on H2O, CH3OH, CH4, C16H34) | Section 3.1, multi-Hamiltonian equality checks |
+| `ci/` | 4 (`h2o_ci2`, `h2o_ci4`, `nh3_ci4`, `c2h4_ci2`) | Section 3.1, the C.I.=2 / C.I.=4 checks |
 
 Notes on the collections:
 
@@ -31,6 +33,18 @@ Notes on the collections:
 - `mozyme/` holds the three physically valid MOZYME inputs. The deliberately
   non-physical 143-centre boundary deck of the same section is in
   `../boundary/` together with its evidence.
+- `multiham/` holds the Section 3.1 multi-Hamiltonian check: the PM7 decks of
+  the three small molecules with the keyword swapped for `PM6` or `RM1` (same
+  coordinates as `table2/*_1scf.mop`), plus C16H34 at its optimized geometry.
+  The raw all-trans C16H34 input cannot be used for this check: at that
+  starting geometry both codes report `SCF DIVERGED (RUNAWAY ENERGY)` and the
+  unconverged heats differ by 0.22 kcal/mol, which says nothing about the
+  translation. At the optimized geometry all nine PM7/PM6/RM1 pairs agree to
+  the last printed digit.
+- `ci/` holds the four configuration-interaction decks behind the C.I.=2 and
+  C.I.=4 statements of Section 3.1 (`h2o_ci2`, `h2o_ci4`, `nh3_ci4`,
+  `c2h4_ci2`). They were rebuilt for this study; the geometries are the
+  published ones, and both codes print the same FINAL HEAT on each.
 
 ## Environment (fixed, and it matters)
 
@@ -50,14 +64,14 @@ mode is changed, which is exactly what Sections 3.1 and 3.2 report.
 ## Re-running
 
 ```
-python run_tables.py            # all groups, 356 jobs
+python run_tables.py            # all groups, 388 jobs
 python run_tables.py table2     # one group
 ```
 
 The script runs each `expected.csv` row in its own directory with the
 environment above and reports how many rows reproduce the recorded FINAL HEAT
 (1e-5 kcal/mol) and EF cycle count. On the machine of record it prints
-`356/356 rows reproduce expected.csv`.
+`388/388 rows reproduce expected.csv`.
 
 `expected.csv` columns: `job`, `code` (`cpp`/`ftn`), `heat_kcal_per_mol`,
 `gradient_norm` (blank for 1SCF), `ef_cycles` (0 for 1SCF), `deck`.
@@ -95,3 +109,4 @@ that the 365-deck corpus bookkeeping stays continuous. They are **not** the
 source of any Table 2 value (the old `_t2_o2_1scf` deck even carries a different
 O2 geometry), and `table2/` above is authoritative. Nothing in the manuscript
 cites them.
+

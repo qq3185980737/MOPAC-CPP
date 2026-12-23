@@ -23,7 +23,7 @@ Inputs, recorded outputs and the comparison script live with the code, not here:
 `mopac_cpp_public/regression/` (365 decks: 349 corpus + 16 legacy table-2 subset,
 `out_cpp/` from the v1.3.3
 binary, `out_ftn/` from the frozen Fortran reference, `cmp_corpus.py`),
-`mopac_cpp_public/regression/tables/` (the 178 table-level decks behind
+`mopac_cpp_public/regression/tables/` (the 190 table-level decks behind
 Tables 2-5, Section 3.2 and the MOZYME example, with `expected.csv` per
 directory and `run_tables.py`),
 `mopac_cpp_public/bench/` (timing logs, `machine.md`, `results_20261223.md`),
@@ -54,7 +54,7 @@ Platform: `mopac_cpp_public/bench/machine.md`.
    (decks + `manifest.txt` + `expected.csv`), generated from
    `mopac_cpp_public/docs/data/ulp_rebuilt/summary_both.csv`.
 5. Table 2-5 values: `python mopac_cpp_public/regression/tables/run_tables.py`
-   (356 jobs; on the build pair it prints `356/356 rows reproduce expected.csv`).
+   (388 jobs; on the build pair it prints `388/388 rows reproduce expected.csv`).
 
 ## History note
 
@@ -63,3 +63,4 @@ validation numbers from the v1.2.0 + AVX2 branch (1.34x, 1.43x, 320/7, an EF mis
 -4.26000 vs -4.25995). Those files were superseded by the current-build measurements and
 have been removed from this snapshot rather than left beside the current values, so that
 the package has one number per claim. Git history keeps them.
+

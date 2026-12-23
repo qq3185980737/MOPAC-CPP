@@ -68,3 +68,12 @@ were re-run through the frozen reference binary; both codes now print
 `out_cpp/` was regenerated on 2026-12-23 with the released v1.3.3 binary so
 that the deposited C++ side is the artifact the manuscript cites. Recorded
 inputs themselves are unmodified since the deposit.
+
+The remaining `out_ftn/` records were written on 2026-10-13, i.e. before the
+2026-12-22 reference rebuild. Re-running the 209 COSMO decks against both
+current binaries gives AREA, VOLUME and FINAL HEAT equal at printed precision
+for all 209; five of the stored reference records (`_cz_p1`, `_many_c_p1`,
+`_many_o_p1`, `_many_p1`, `_oz_p1`) print 689.05792 where both current
+binaries print 689.05793. That is a drift between the record and the named
+reference build, not a port-versus-reference difference: compare the two
+binaries, not the stored arc, when checking that statement.

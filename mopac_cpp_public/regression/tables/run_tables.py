@@ -32,7 +32,7 @@ EXE = {
     ) if os.path.exists(p)),
         os.path.join(REG, os.pardir, os.pardir, "mopac_fortran_ref", "mopac_ref.exe")),
 }
-GROUPS = ("table2", "gab", "alkanes", "ulp88", "mozyme")
+GROUPS = ("table2", "gab", "alkanes", "ulp88", "mozyme", "multiham", "ci")
 NUM = re.compile(r"[-+]?\d+\.\d+")
 WORK = os.path.join(os.environ.get("TEMP", HERE), "mopac_tables_run")
 
