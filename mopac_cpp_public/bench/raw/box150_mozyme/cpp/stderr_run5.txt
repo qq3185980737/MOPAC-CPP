@@ -1,0 +1,12 @@
+********************************************************************************
+**                          MOPAC (16.013W)        Days remaining 123         **
+********************************************************************************
+Preparing to read the following MOPAC file: 
+p.mop
+ Single point calculation
+ Job: p
+Final heat of formation =      -9054.17806 kcal/mol
+GRADIENT NORM           =          0.00000
+
+
+MOPAC Job: "p.mop" ended normally on Wed Dec 23 13:49:27 2026

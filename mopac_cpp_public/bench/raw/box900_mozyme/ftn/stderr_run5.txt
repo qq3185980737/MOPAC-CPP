@@ -1,0 +1,5 @@
+          Wed Dec 23 13:50:26 2026  Job: 'p' started successfully
+
+
+          MOPAC Job: "p.mop" ended normally on Dec 23, 2026, at 13:50.
+

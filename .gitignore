@@ -39,3 +39,9 @@ __pycache__/
 *.broken*
 syrk_cpp_*.bin
 *.docx.bak*
+
+# MOPAC output files produced when running a deck in the repository root
+/p.out
+/p.arc
+/p.end
+/p.drc
