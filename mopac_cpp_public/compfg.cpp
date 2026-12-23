@@ -100,8 +100,6 @@ double dot3(const double* a, const double* b, int n) {
 void compfg(const std::vector<double>& xparam, bool int_flag, double& escf,
             bool fulscf, std::vector<double>& grad, bool lgrad) {
   const int nvar = (int)xparam.size() - 1;  // 1-based convention
-  auto _t0 = std::chrono::steady_clock::now();
-  long long _th = 0, _ti = 0, _td = 0;
 
   // XFAC path: set gross populations from the keyword, or return the
   // core-core energy directly.
@@ -204,12 +202,8 @@ void compfg(const std::vector<double>& xparam, bool int_flag, double& escf,
     }
   } else {
     if (int_flag) {
-    auto _b0 = std::chrono::steady_clock::now();
     hcore();
-      if (moperr) return;
-    _th = std::chrono::duration_cast<std::chrono::microseconds>(
-              std::chrono::steady_clock::now() - _b0).count();
-    }
+      if (moperr) return;    }
   }
   double atheat_store = atheat;
   if (times) timer("AFTER  HCORE");
@@ -266,7 +260,6 @@ void compfg(const std::vector<double>& xparam, bool int_flag, double& escf,
     }
     if (times) timer("BEFORE ITER");
     if (int_flag) {
-      auto _b1 = std::chrono::steady_clock::now();
       if (mozyme) {
         iter_for_MOZYME(elect);
       } else {
@@ -281,8 +274,6 @@ void compfg(const std::vector<double>& xparam, bool int_flag, double& escf,
           iter(elect, fulscf, true);
         }
       }
-      _ti = std::chrono::duration_cast<std::chrono::microseconds>(
-                std::chrono::steady_clock::now() - _b1).count();
     } else {
       if (mozyme) {
         buildf(f, MOZYME_C::partf, 0);
@@ -332,8 +323,6 @@ void compfg(const std::vector<double>& xparam, bool int_flag, double& escf,
 
   if (lgrad) {
     if (times) timer("Before DERIV");
-    auto _b2 = std::chrono::steady_clock::now();
-    std::fprintf(stderr, "CXXCFG iscf last lgrad %d %d %d\n", iscf, last, (int)lgrad);
     if (nelecs > 0) deriv(geo, grad);
     if (std::getenv("MOPAC_GRADDBG") != nullptr) {
       for (int gi = 1; gi <= nvar; ++gi)
@@ -407,8 +396,6 @@ void compfg(const std::vector<double>& xparam, bool int_flag, double& escf,
         std::fprintf(stderr, "\n");
     }
     if (moperr) return;
-    _td = std::chrono::duration_cast<std::chrono::microseconds>(
-              std::chrono::steady_clock::now() - _b2).count();
     if (times) timer("AFTER  DERIV");
   }
 
@@ -427,13 +414,6 @@ void compfg(const std::vector<double>& xparam, bool int_flag, double& escf,
   // force calculation is in progress.
   if (usedci && force) mecip();
 
-  // Phase-3 profiling (opt-in): where does one compfg go?
-  if (std::getenv("MOPAC_CFGPROF") != nullptr) {
-    long long _ttot = std::chrono::duration_cast<std::chrono::microseconds>(
-        std::chrono::steady_clock::now() - _t0).count();
-    std::fprintf(stderr, "CFGPROF hcore=%lld iter=%lld deriv=%lld total=%lld\n",
-                 _th, _ti, _td, _ttot);
-  }
 }
 
 // Core-core repulsion used by the XFAC keyword (same file in the Fortran).

@@ -67,15 +67,14 @@ void diag_for_GPU(double* fao, double* vector, int nocc, double* eig,
     // single-thread dgemm too for a clean bit-level experiment.
     // Opt-in: MOPAC_DIAG_THREADS=<n> releases the clamp for the threaded
     // experiment (not part of the bitwise path).
-    const char* _dthr = std::getenv("MOPAC_DIAG_THREADS");
-    if (_dthr) mkl_set_num_threads(std::max(1, std::atoi(_dthr)));
-    else mkl_set_num_threads(1);
+    static const int _dthr_n = []() {
+        const char* p = std::getenv("MOPAC_DIAG_THREADS");
+        return p ? std::max(1, std::atoi(p)) : 1;
+    }();
+    mkl_set_num_threads(_dthr_n);
 #endif
     int n = norbs, mdim = norbs, lumo = nocc + 1, nvirt = n - nocc;
     int norbs2 = norbs * norbs;
-    static long long _tu = 0, _tg = 0, _tt = 0, _tr = 0;
-    static int _tc = 0;
-    auto _a = std::chrono::steady_clock::now();
     static std::vector<double> fmo, fck;  // reused across calls (full overwrite below)
     const size_t need = (size_t)norbs * norbs;
     if (fmo.size() < need) { fmo.resize(need); fck.resize(need); }
@@ -86,9 +85,6 @@ void diag_for_GPU(double* fao, double* vector, int nocc, double* eig,
             int ij = j + n * (i - 1);  // fmo(i,j) column-major, 1-based
             fmo[ij - 1] = fao[in];      // fao is 1-based (fao(1..mpack)); C++ f[0] unused
         }
-    _tu += std::chrono::duration_cast<std::chrono::microseconds>(
-               std::chrono::steady_clock::now() - _a).count();
-    auto _b = std::chrono::steady_clock::now();
     // C(m,nn) = A(m,kk) * B(kk,nn); all column-major.
     // Cc(m,nn) = A^T(m,kk) * B(kk,nn); A supplied as A^T stored (m,kk) column-major,
     // i.e. A^T(ii,t) = A[ii*kk + t]. (F90 passes A=vector(lumo:n,:) as (kk,m)
@@ -139,36 +135,25 @@ void diag_for_GPU(double* fao, double* vector, int nocc, double* eig,
         // fmo(nvirt,nocc) = vector(lumo:n,:)^T * fck
         static std::vector<double> vt;
         if (vt.size() < (size_t)n * nvirt) vt.resize((size_t)n * nvirt);
-        auto _c = std::chrono::steady_clock::now();
         for (int c = 0; c < nvirt; ++c)
             for (int r = 0; r < n; ++r) vt[c * n + r] = vector[(lumo - 1 + c) * mdim + r];
-        _tt += std::chrono::duration_cast<std::chrono::microseconds>(
-                   std::chrono::steady_clock::now() - _c).count();
         gemm_tn(nvirt, n, nocc, vt.data(), fck.data(), fmo.data());
     } else {
         // fck(n,nvirt) = fmo(n,n) * vector(n, lumo:n)
         static std::vector<double> vs;
         if (vs.size() < (size_t)n * nvirt) vs.resize((size_t)n * nvirt);
-        auto _c = std::chrono::steady_clock::now();
         for (int c = 0; c < nvirt; ++c)
             for (int r = 0; r < n; ++r) vs[c * n + r] = vector[(lumo - 1 + c) * mdim + r];
-        _tt += std::chrono::duration_cast<std::chrono::microseconds>(
-                   std::chrono::steady_clock::now() - _c).count();
         gemm_nn(n, n, nvirt, fmo.data(), vs.data(), fck.data());
         // fmo(nvirt,nocc) = fck^T * vector(n,nocc); fck is (n,nvirt) column-major
         // with column stride n (gemm_nn output), i.e. fck(row=t, col=ii) = fck[t + ii*n].
         // Build its transpose view (nvirt,n) column-major: fckT(ii,t) = fck(t,ii).
         static std::vector<double> fckT;
         if (fckT.size() < (size_t)nvirt * n) fckT.resize((size_t)nvirt * n);
-        auto _c2 = std::chrono::steady_clock::now();
         for (int c = 0; c < nvirt; ++c)
             for (int r = 0; r < n; ++r) fckT[c * n + r] = fck[r + c * n];
-        _tt += std::chrono::duration_cast<std::chrono::microseconds>(
-                   std::chrono::steady_clock::now() - _c2).count();
         gemm_tn(nvirt, n, nocc, fckT.data(), vector, fmo.data());
     }
-    _tg += std::chrono::duration_cast<std::chrono::microseconds>(
-               std::chrono::steady_clock::now() - _b).count();
 
     // 找占据-虚块最大元素：门限 tiny 取它的 5%，bigeps 限制旋转角大小。
 
@@ -176,7 +161,6 @@ void diag_for_GPU(double* fao, double* vector, int nocc, double* eig,
     double tiny = std::fabs(fmo[i]) * 0.05;
     double bigeps = 1.5e-7;
     int ij = 0;
-    auto _d = std::chrono::steady_clock::now();
 
     // 对占据 i 与虚轨道 j 的每一对做 Givens 旋转，直到块内元素足够小。
 
@@ -203,8 +187,6 @@ void diag_for_GPU(double* fao, double* vector, int nocc, double* eig,
             }
 #endif
         }
-    _tr += std::chrono::duration_cast<std::chrono::microseconds>(
-               std::chrono::steady_clock::now() - _d).count();
 #ifdef MOPAC_USE_MKL
     mkl_set_num_threads(molkst_C::num_threads);  // restore (official F90 L207)
 #endif

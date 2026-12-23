@@ -149,17 +149,6 @@ static const bool chnge_env_init = [] {
     }
     const int icuc = (l123 + 1) / 2;
     const int numtot = numat * l123;
-    // 【诊断】dcart 分项计时（临时）
-    static long long _t_all = 0, _t_dhc = 0, _n = 0, _ncall = 0;
-    auto _us = []() {
-        return (long long)std::chrono::duration_cast<std::chrono::microseconds>(
-                   std::chrono::steady_clock::now().time_since_epoch())
-            .count();
-    };
-    const long long _c0 = _us();
-    // 【修复6】原来在最内层 (pair,方向) 循环里调用 getenv("DCART_PAIR")，
-    // 整个 EF 梯度过程累计约 5e5 次环境查询；改为一次性读取。
-    static const bool _dbg_pair = std::getenv("DCART_PAIR") != nullptr;
     bool refeps = useps;
     useps = false;
     std::vector<double> q(numat + 1, 0.0);
@@ -335,7 +324,7 @@ static const bool chnge_env_init = [] {
                             cdi[0] += chnge2;
                             cdi[1] += chnge2;
                             cdi[2] += chnge2;
-                            { const long long _a = _us(); dhc(pdi, padi, pbdi, cdi, ndi, jf, jl, if_, il, aa, 1); _t_dhc += _us() - _a; ++_ncall; }
+                            dhc(pdi, padi, pbdi, cdi, ndi, jf, jl, if_, il, aa, 1);
                         }
                         if (point) {
                             for (int l = 1; l <= 3; ++l)
@@ -355,19 +344,13 @@ static const bool chnge_env_init = [] {
                             for (int k = 1; k <= 3; ++k) {
                                 if (force) {
                                     cdi[k + 2] -= chnge2;
-                                    { const long long _a = _us(); dhc(pdi, padi, pbdi, cdi, ndi, jf, jl, if_, il, aa, 1); _t_dhc += _us() - _a; ++_ncall; }
+                                    dhc(pdi, padi, pbdi, cdi, ndi, jf, jl, if_, il, aa, 1);
                                 }
                                 cdi[k + 2] += chnge;
-                                { const long long _a = _us(); dhc(pdi, padi, pbdi, cdi, ndi, jf, jl, if_, il, ee, 2); _t_dhc += _us() - _a; ++_ncall; }
+                                dhc(pdi, padi, pbdi, cdi, ndi, jf, jl, if_, il, ee, 2);
                                 cdi[k + 2] -= chnge2;
                                 if (!force) cdi[k + 2] -= chnge2;
                                 const double deriv = half * (aa - ee) * const_ / chnge;
-            if (_dbg_pair) {
-                static int ncall_dbg = 0;
-                ++ncall_dbg;
-                std::fprintf(stderr, "CXXDCART %d %d %d %d %.16f %.16f %.16f\n",
-                             ncall_dbg, ii, jj, k, aa, ee, deriv);
-            }
 
                                 dd[k][iii + icuc] -= deriv;
                                 dd[k][jjj + kkkk] += deriv;
@@ -505,10 +488,4 @@ static const bool chnge_env_init = [] {
                         elemnt[nat[(i - 1) / l123 + 1]].c_str(),
                         dxyz[1][i], dxyz[2][i], dxyz[3][i]);
     }
-    // 【诊断】dcart 分项计时（临时）
-    _t_all += _us() - _c0;
-    ++_n;
-    std::fprintf(stderr,
-                 "DCARTPROF n=%lld dhc_calls=%lld dhc=%lld all=%lld force=%d\n",
-                 _n, _ncall, _t_dhc, _t_all, (int)force);
 }

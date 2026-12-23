@@ -36,13 +36,4 @@ void h1elec(int ni, int nj, const double* xi, const double* xj, double* smat) {
     for (int j = 1; j <= norbj; ++j)
         for (int i = 1; i <= norbi; ++i)
             smat[(j-1)*9 + (i-1)] *= (bi[i-1] + bj[j-1]);
-    static int h1cnt = 0;
-    if (ni == 1 && nj == 6 && ++h1cnt <= 40) {
-        unsigned long long q0, q1, q2;
-        double bs = bi[0] + bj[0];
-        std::memcpy(&q0, &s_raw, 8);
-        std::memcpy(&q1, &bs, 8);
-        std::memcpy(&q2, &smat[0], 8);
-        std::fprintf(stderr, "H1S %d %016llx %016llx %016llx\n", h1cnt, q0, q1, q2);
-    }
 }

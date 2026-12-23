@@ -20,6 +20,11 @@
 #include <cstring>
 #include <vector>
 #include "molkst_C.h"
+
+// Bit-exactness with Intel Fortran /fp:precise: MSVC enables FMA contraction
+// under /fp:precise by default, while ifx /fp:precise does not.  Disable it
+// here so every  a*b+c  is rounded twice, in the same order as Fortran.
+#pragma fp_contract(off)
 #include "cosmo.h"
 #include "cosmo_C.h"
 #include "jab.h"
@@ -185,9 +190,6 @@ void fock2(std::vector<double>& f, const std::vector<double>& ptot,
     bool deriv = numat < 0;
     numat = std::abs(numat);
     if (numat == 0) return;
-    auto t0 = std::chrono::steady_clock::now();
-    static thread_local long long n_hh = 0, n_hl = 0, n_ll = 0, n_fd = 0, n_pr = 0;
-    static thread_local long long t_hh = 0, t_hl = 0, t_ll = 0, t_fd = 0, t_pr = 0;
     if (icalcn != molkst_C::numcal) {
         ifact.assign(molkst_C::norbs + 4, 0);
         i1fact.assign(molkst_C::norbs + 4, 0);
@@ -292,13 +294,8 @@ void fock2(std::vector<double>& f, const std::vector<double>& ptot,
         int jb = nlast[jj];
         if (lid) {
             if (ib - ia >= 6 || jb - ja >= 6) {
-                auto b0 = std::chrono::steady_clock::now();
                 fockdorbs(ia, ib, ja, jb, f_out, p, ptot, w, kk, ifact);
-                t_fd += std::chrono::duration_cast<std::chrono::nanoseconds>(
-                            std::chrono::steady_clock::now() - b0).count();
-                ++n_fd;
             } else if (ib - ia >= 3 && jb - ja >= 3) {
-                auto b0 = std::chrono::steady_clock::now();
                 // heavy-atom - heavy-atom: jab + kab, w block 100
 
                 // 涓枃锛氶噸鍘熷瓙-閲嶅師瀛愬锛屽簱浠戦」鐢?jab銆佷氦鎹㈤」鐢?kab锛學 姣忓鎺ㄨ繘 100銆?
@@ -319,11 +316,7 @@ void fock2(std::vector<double>& f, const std::vector<double>& ptot,
                 }
                 kab(ia, ja, pk, &w[kk], f_out.data());
                 kk = kk + 100;
-                t_hh += std::chrono::duration_cast<std::chrono::nanoseconds>(
-                            std::chrono::steady_clock::now() - b0).count();
-                ++n_hh;
             } else if (ib - ia >= 3 && ja == jb) {
-                auto b0 = std::chrono::steady_clock::now();
                 // heavy-atom ii - light-atom jj  (F90 fock2.F90:190-233)
                 double sumdia = 0.0, sumoff = 0.0;
                 int ll = i1fact[ja];          // F90:199 ll=i1fact(ja) (light jj diagonal)
@@ -354,11 +347,7 @@ void fock2(std::vector<double>& f, const std::vector<double>& ptot,
                     f_out[i1] -= sum;
                 }
                 kk = kk + 10;
-                t_hl += std::chrono::duration_cast<std::chrono::nanoseconds>(
-                            std::chrono::steady_clock::now() - b0).count();
-                ++n_hl;
             } else if (jb - ja >= 3 && ia == ib) {
-                auto b0 = std::chrono::steady_clock::now();
                 double sumdia = 0.0, sumoff = 0.0;
                 int ll = i1fact[ia];          // F90:243 ll=i1fact(ia) (light ii diagonal)
                 int k = 0;
@@ -388,11 +377,7 @@ void fock2(std::vector<double>& f, const std::vector<double>& ptot,
                     f_out[i] -= sum;
                 }
                 kk = kk + 10;
-                t_hl += std::chrono::duration_cast<std::chrono::nanoseconds>(
-                            std::chrono::steady_clock::now() - b0).count();
-                ++n_hl;
             } else {
-                auto b0 = std::chrono::steady_clock::now();
                 // light-atom - light-atom
                 int i1 = i1fact[ia];
                 int j1 = i1fact[ja];
@@ -401,12 +386,8 @@ void fock2(std::vector<double>& f, const std::vector<double>& ptot,
                 f_out[j1] += ptot[i1] * w[kk + 1];
                 f_out[ij] -= p[ij] * w[kk + 1];
                 kk = kk + 1;
-                t_ll += std::chrono::duration_cast<std::chrono::nanoseconds>(
-                            std::chrono::steady_clock::now() - b0).count();
-                ++n_ll;
             }
         } else {
-            auto b0 = std::chrono::steady_clock::now();
             // periodic / solid-state general four-fold loop
             for (int i = ia; i <= ib; ++i) {
                 int ka = ifact[i];
@@ -444,9 +425,6 @@ void fock2(std::vector<double>& f, const std::vector<double>& ptot,
                     }
                 }
             }
-            t_pr += std::chrono::duration_cast<std::chrono::nanoseconds>(
-                        std::chrono::steady_clock::now() - b0).count();
-            ++n_pr;
         }
     };
 #ifdef _OPENMP

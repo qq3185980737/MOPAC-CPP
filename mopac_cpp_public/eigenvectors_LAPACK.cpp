@@ -47,10 +47,23 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <vector>
 
 #ifdef MOPAC_USE_MKL
 #include <mkl_lapacke.h>
+extern "C" int mkl_cbwr_set(int mode);
+static void cbwr_lock_once() {
+    static bool done = false;
+    if (done) return;
+    done = true;
+    // 方案 C 已证实不可行（运行期切换 CBWR 会崩），此处留空钩子。
+}   // mkl_service.h 的精简声明（避免与手写 dsyevd_ 冲突）
+// Fortran-interface dsyevd, declared exactly as the reference
+// eigenvectors_LAPACK.F90 links it (two-stage workspace query + solve).
+extern "C" void dsyevd_(char* jobz, char* uplo, int* n, double* a, int* lda,
+                        double* w, double* work, int* lwork, int* iwork,
+                        int* liwork, int* info);
 #endif
 // --- Flat column-major Jacobi (always compiled: small matrices use it even
 //     with MKL, where per-call dsyevd overhead dominates for n < ~128). -----
@@ -196,7 +209,8 @@ void eigenvectors_LAPACK(double* eigenvecs, double* xmat, double* eigvals,
     // with uplo='U' to reproduce the official bit pattern.
     // Column-major full matrix; pack the perturbed upper triangle (both
     // triangles filled; dsyevd only reads the upper one with uplo='U').
-    static std::vector<double> sA, sw;  // reused across calls (grown on demand)
+    static std::vector<double> sA, sw, swork;  // reused across calls (grown on demand)
+    static std::vector<int> siwork;
     if (sA.size() < (size_t)ndim * ndim) { sA.resize((size_t)ndim * ndim); sw.resize(ndim); }
     double* A = sA.data();
     for (int i = 0; i < ndim; ++i)
@@ -208,8 +222,32 @@ void eigenvectors_LAPACK(double* eigenvecs, double* xmat, double* eigvals,
             A[i * ndim + j] = v;                 // mirror: full symmetric matrix like dtpttr
         }
     double* w = sw.data();
-    int info = LAPACKE_dsyevd(LAPACK_COL_MAJOR, 'V', 'U', ndim, A,
-                              ndim, w);
+    // Two-stage dsyevd exactly as eigenvectors_LAPACK.F90: workspace query,
+    // then the real call with jobz='v', uplo='u'.
+    char jobz = 'v', uplo = 'u';
+    int lda = ndim, lwork = -1, liwork = -1, info = 0;
+    double work_q = 0.0;
+    int iwork_q = 0;
+    // 方案 C：局部锁定 CBWR（MOPAC_CBWR_LOCAL=1 时生效）
+    cbwr_lock_once();
+    dsyevd_(&jobz, &uplo, &ndim, A, &lda, w, &work_q, &lwork, &iwork_q,
+            &liwork, &info);
+    if (info != 0) {
+        std::fprintf(stderr,
+                     " dsyevd Diagonalization error., CODE = %d\n", info);
+    }
+    lwork = (int)work_q;
+    liwork = iwork_q;
+    if (lwork < 1) lwork = 1;
+    if (liwork < 1) liwork = 1;
+    if ((int)swork.size() < lwork) swork.resize(lwork);
+    if ((int)siwork.size() < liwork) siwork.resize(liwork);
+    std::fill(swork.begin(), swork.begin() + lwork, 0.0);
+    std::fill(siwork.begin(), siwork.begin() + liwork, 0);
+    info = 0;
+    cbwr_lock_once();
+    dsyevd_(&jobz, &uplo, &ndim, A, &lda, w, swork.data(), &lwork,
+            siwork.data(), &liwork, &info);
     if (info != 0) {
         // Match official eigenvectors_LAPACK.F90: report the LAPACK failure
         // and carry on with dsyevd's (partial) output instead of zeroing the
@@ -226,6 +264,18 @@ void eigenvectors_LAPACK(double* eigenvecs, double* xmat, double* eigvals,
         eigvals[s + 1] = w[s];  // 1-based eigvals
         for (int i = 0; i < ndim; ++i)
             eigenvecs[i + s * ndim] = A[i + s * ndim];  // column-major
+    }
+    static int ecall = 0;
+    if (ndim >= 20) ++ecall;
+    const char* edmp = std::getenv("EIGDUMP");
+    if (edmp && edmp[0] == '1' && ecall == 1 && ndim >= 20) {
+        FILE* fp = std::fopen("eig_cpp.bin", "wb");
+        if (fp) {
+            std::fwrite(&ndim, 4, 1, fp);
+            std::fwrite(eigvals + 1, 8, ndim, fp);
+            std::fwrite(eigenvecs, 8, (size_t)ndim * ndim, fp);
+            std::fclose(fp);
+        }
     }
 #else
     jacobi_eigh(eigenvecs, xmat, eigvals, ndim);

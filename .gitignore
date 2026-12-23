@@ -32,3 +32,10 @@
 # Python
 __pycache__/
 *.pyc
+
+# Local backups / scratch binaries (v1.3.0 freeze)
+*.bak_*
+*.bak
+*.broken*
+syrk_cpp_*.bin
+*.docx.bak*

@@ -184,55 +184,17 @@ void density_for_GPU(double* c, double fract, int ndubl, int nsingl,
 syrk_cpu:
 #endif
             std::vector<double> xmat(norbs * norbs, 0.0);
-#if 1 // MKL dsyrk: match official density_for_GPU.F90 iopc=4/5 path
-            // c is column-major (LAPACK output; column = MO).  Serial code fills
-            // xmat in C-style row-major linearisation ((i,j)->(i-1)*n+(j-1)).
-            // We call dsyrk COLUMN-major (reads the same K columns of c as the
-            // serial loop) but its result lands at the transposed location; P is
-            // symmetric, so packing reads the transposed index instead.
-            if (ndubl > 0)
-                cblas_dsyrk(CblasColMajor, CblasUpper, CblasNoTrans, norbs, ndubl,
-                            occ, c, norbs, 1.0, xmat.data(), norbs);
+            // 标量循环：与 Fortran 侧（改为显式累加）逐位一致
             for (int j = 1; j <= norbs; ++j)
-                for (int i = 1; i <= j; ++i)
-                    pp[pack_idx(i, j)] = xmat[(size_t)(j - 1) * norbs + (i - 1)];
-            int pN = (norbs * (norbs + 1)) / 2;
-            break;
-#else
-            // Transposed cache cT[i][k] = c[k][i] makes the inner k loop read
-            // contiguous memory.  Each (i,j) pair is accumulated by exactly one
-            // thread in the identical k order as the serial code, so the result
-            // is bit-identical; only the upper triangle (i<=j) is computed.
-            static std::vector<double> cT;
-            const size_t cTcap = (size_t)norbs * (size_t)std::max(ndubl, 1);
-            if (cT.size() < cTcap) cT.resize(cTcap);
-            if (ndubl > 0) {
-#pragma omp parallel for schedule(static)
-                for (int i = 1; i <= norbs; ++i) {
-                    double* ci = &cT[(size_t)(i - 1) * ndubl];
-                    for (int k = 0; k < ndubl; ++k)
-                        ci[k] = c[(size_t)k * norbs + (i - 1)];
+                for (int i = 1; i <= j; ++i) {
+                    double sqd = 0.0;
+#pragma loop(no_vector)
+                    for (int k3 = 0; k3 < ndubl; ++k3)
+                        sqd += c[(size_t)k3 * norbs + (i - 1)] *
+                               c[(size_t)k3 * norbs + (j - 1)];
+                    pp[pack_idx(i, j)] = occ * sqd;
                 }
-#pragma omp parallel for schedule(static) collapse(2)
-                for (int j = 1; j <= norbs; ++j)
-                    for (int i = 1; i <= j; ++i) {
-                        double s = 0.0;
-                        const double* ci = &cT[(size_t)(i - 1) * ndubl];
-                        const double* cj_ = &cT[(size_t)(j - 1) * ndubl];
-                        for (int k = 0; k < ndubl; ++k) s += ci[k] * cj_[k];
-                        pp[pack_idx(i, j)] = occ * s;
-                    }
-            } else {
-                // Official F90: dsyrk(k=ndubl=0, beta=0) zeroes the full matrix,
-                // then dtrttp copies it to pp.  The old `if (ndubl > 0)` guard
-                // left pp untouched (e.g. UHF beta density for H/Li/Na single
-                // atoms kept the initial 0.5 guess, corrupting the Fock build).
-                int pN = (norbs * (norbs + 1)) / 2;
-                for (int idx = 1; idx <= pN; ++idx) pp[idx] = 0.0;
-            }
-            int pN = (norbs * (norbs + 1)) / 2;
             break;
-#endif
         }
         default:
             break;

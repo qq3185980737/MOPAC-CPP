@@ -100,6 +100,34 @@ void hybrid(double* catom) {
     double root2 = std::sqrt(2.0);
     (void)root2;
     int loop = 0;
+    // 【输入预检】参考实现 MOPAC 2016 的 hybrid.F90 把 eig 声明为 dimension(10)、c 声明为
+    // dimension(145)，而 k = 4 + nbonds；k > 10（配位数 >= 7）时参考实现在这两个数组上越界写，
+    // 其本征值输出连它自己的 a 矩阵都对不上，结果不可移植、不可复现。本端口按实际需要放大为
+    // eig(20)/c(366)，因此在 k > 10 的原子上的杂化轨道与参考实现必然不同。
+    // 这里只向 stderr 告警一次，不写入 .out，不改变任何数值。
+    {
+        static bool warned = false;
+        if (!warned) {
+            int nover = 0, first_atom = 0, first_k = 0;
+            for (int i1 = 1; i1 <= numat; ++i1) {
+                if (iorbs[i1] == 0) continue;
+                int k1 = 4 + nbonds[i1];
+                if (k1 > 10) {
+                    if (nover == 0) { first_atom = i1; first_k = k1; }
+                    ++nover;
+                }
+            }
+            if (nover > 0) {
+                std::fprintf(stderr,
+                    " WARNING: %d atom(s) with coordination >= 7 (4+nbonds > 10), first: atom %d, k=%d.\n"
+                    "          Reference MOPAC 2016 writes past eig(10)/c(145) on these atoms;\n"
+                    "          hybrid orbitals there cannot be bit-identical to the reference.\n",
+                    nover, first_atom, first_k);
+                std::fflush(stderr);
+            }
+            warned = true;
+        }
+    }
     for (int ii = 1; ii <= numat; ++ii) {
         int nb = nbonds[ii];
         if (nb > 15) {

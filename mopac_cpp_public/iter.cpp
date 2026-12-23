@@ -239,10 +239,7 @@ bool md_scf_restart = false;
 // rand 控制首轮密度是否加随机扰动以打破对称性（默认 1.0 表示不加）。
 
 void iter(double& ee, bool fulscf, bool rand){
-    auto _t0 = std::chrono::steady_clock::now();
     md_scf_restart = false;
-    long long _tf2 = 0, _tdiag = 0, _tdens = 0, _tpseudo = 0, _tfull = 0;
-    int _n_pseudo = 0, _n_full = 0;
     bool diis_on = getenv("MOPAC_FAST") != nullptr;
     // Optional UHF defect fixes (default OFF to preserve the bitwise path).
     //   D1: beta density residual (plb) also enters the SCF exit test
@@ -479,11 +476,8 @@ L250:
 
 L320:
     {
-        auto _b0 = std::chrono::steady_clock::now();
         if(id!=0) fock2(f,p,pa,w,w,wk,numat,nfirst,nlast,2);
         else      fock2(f,p,pa,w,w,w,numat,nfirst,nlast,2);
-        _tf2 += std::chrono::duration_cast<std::chrono::microseconds>(
-                    std::chrono::steady_clock::now() - _b0).count();
     }
     if (niter == 1 && kDbgCXXF) {
     }
@@ -547,11 +541,8 @@ L320:
             random=0.001; if(glow) random=0;
             for(int ii=1;ii<=mpack;++ii){ random=-random; fb[ii]=h[ii]+random; }
         } else for(int ii=1;ii<=mpack;++ii) fb[ii]=h.data()[ii];;
-        auto _b1 = std::chrono::steady_clock::now();
         if(id!=0) fock2(fb,p,pb,w,w,wk,numat,nfirst,nlast,2);
         else      fock2(fb,p,pb,w,w,w,numat,nfirst,nlast,2);
-        _tf2 += std::chrono::duration_cast<std::chrono::microseconds>(
-                    std::chrono::steady_clock::now() - _b1).count();
         // Phase-1: beta (UHF) DIIS, mirrors the alpha block.
         if (diis_on && uhf && !getout) {
             std::vector<double> eb(mpack + 1, 0.0);
@@ -620,7 +611,6 @@ L320:
         }
     } else if(bshift!=0.0) scorr=shift*(nopen-nclose)*enrgy_*0.25*fract*(2.0-fract);
     escf=(ee+enuclr)*enrgy_+atheat+scorr;
-	std::fprintf(stderr, "CXXIT %d %.16f %.16f %.16f\n", niter, escf, pl, shift);
 	// Divergence guard: a non-finite energy (atoms collapsed/flew apart) cannot
 	// recover; abort immediately. A runaway magnitude is only trusted after the
 	// early iterations (which legitimately oscillate) have settled.
@@ -710,22 +700,10 @@ L540:
             if(okpuly && makea && iredy>1)
                 pulay(f,pa,norbs,pold,pold2,pold3,jalp,ialp,6*mpack,frst,pl);
             if((halfe||camkin||getenv("MOPAC_FULL_DIAG")!=nullptr||keywrd.find(" FULLDIAG")!=std::string::npos) && keywrd.find(" HYBRID")==std::string::npos) eigenvectors_LAPACK(cflat,f,eigs,norbs);
-            else { auto _b2 = std::chrono::steady_clock::now();
-            diag_for_GPU(f,cflat,na1el,eigs,norbs,mpack);
-            _tdiag += std::chrono::duration_cast<std::chrono::microseconds>(
-                          std::chrono::steady_clock::now() - _b2).count();
-            ++_n_pseudo;
-            _tpseudo += std::chrono::duration_cast<std::chrono::microseconds>(
-                          std::chrono::steady_clock::now() - _b2).count();
+            else {            diag_for_GPU(f,cflat,na1el,eigs,norbs,mpack);
             }
         } else {
-            auto _b3 = std::chrono::steady_clock::now();
             eigenvectors_LAPACK(cflat,f,eigs,norbs);
-            _tdiag += std::chrono::duration_cast<std::chrono::microseconds>(
-                          std::chrono::steady_clock::now() - _b3).count();
-            ++_n_full;
-            _tfull += std::chrono::duration_cast<std::chrono::microseconds>(
-                          std::chrono::steady_clock::now() - _b3).count();
         }
         if(prtvec){ j=uhf?2:1; matout(cflat,eigs,norbs,norbs,norbs); }
     }
@@ -734,11 +712,8 @@ L540:
         density_for_GPU(cflat,fract,nalpha,nalpha_open,1.0,mpack,norbs,1,pa,iopc_calcp);
         if(modea!=3 && !(newdg && okpuly)){ i=niter; if(camkin) i=7; cnvg(pa,pold,pold2,i,pl); }
     } else {
-        auto _b4 = std::chrono::steady_clock::now();
         if(halfe) densit(cflat,norbs,norbs,na2el,2.0,na1el,fract,p,1);
         else density_for_GPU(cflat,fract,na2el,na1el,2.0,mpack,norbs,1,p,iopc_calcp);
-        _tdens += std::chrono::duration_cast<std::chrono::microseconds>(
-                      std::chrono::steady_clock::now() - _b4).count();
         if(modea!=3 && !(newdg && okpuly)) cnvg(p,pold,pold2,niter,pl);
     }
     if(uhf){
@@ -780,10 +755,7 @@ L600:
     if(capps) ee+=capcor(nat,nfirst,nlast,p,h);
     if(nscf==0 || last==1 || ci || halfe){
         for(int ii=1;ii<=mpack;++ii) pold[ii]=f.data()[ii];;
-        auto _b5 = std::chrono::steady_clock::now();
         eigenvectors_LAPACK(cflat,pold,eigs,norbs);
-        _tdiag += std::chrono::duration_cast<std::chrono::microseconds>(
-                      std::chrono::steady_clock::now() - _b5).count();
         // Sync flat column-major c (0-based physical) into common 2-D c
         // for meci/halfe, which read c[row][col] per official Fortran.
         if ((int)common_arrays_C::c.size() < norbs + 1)
@@ -881,16 +853,6 @@ L600:
     escf=(ee+enuclr)*enrgy_+atheat;
     if(emin==0.0) emin=escf; else emin=std::min(emin,escf);
 
-    // Phase-3: per-SCF-call profiling (opt-in, stderr).  Shows where the time
-    // goes between the Fock builds, (pseudo-)diagonalisations and density
-    // assemblies, which is what decides whether XL-BOMD or SCF tuning matters.
-    if (getenv("MOPAC_ITERPROF") != nullptr) {
-        std::fprintf(stderr,
-                     "ITPROF niter=%d fock2=%lld diag=%lld dens=%lld pseudo=%lld full=%lld"
-                     " n_pseudo=%d n_full=%d norbs=%d\n",
-                     niter, _tf2, _tdiag, _tdens, _tpseudo, _tfull,
-                     _n_pseudo, _n_full, norbs);
-    }
 }
 
 // delete_iter_arrays: F90 deallocates scratch arrays; C++ RAII makes this a no-op.

@@ -47,11 +47,12 @@ static double trunk_cpp(double r) {
 
 // to_point(r, point, const): NDDO->point-charge smooth transition
 // (MOPAC 2016 mndod.F90, lines 3501-3525).
+extern "C" double exp_ftn(double);
 void to_point(double rij, double& point, double& cnst) {
     double& const_ = cnst;
     point = ev * a0 / rij;
     if (rij < trunc_1)
-        const_ = 1.0 - std::exp(-(rij - trunc_1) * (rij - trunc_1) * trunc_2);
+        const_ = 1.0 - exp_ftn(-(rij - trunc_1) * (rij - trunc_1) * trunc_2);
     else
         const_ = 0.0;
 }

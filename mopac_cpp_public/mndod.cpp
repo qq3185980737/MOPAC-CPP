@@ -183,7 +183,11 @@ void reppd(int ni, int nj, double rij, std::vector<double>& ri, double& gab){
     ri.assign(23,0.0);
     double r=rij/a0;
     bool si=natorb[ni]>=3, sj=natorb[nj]>=3;
-    std::vector<double> arg(73,0.0), sqr(73,0.0);
+    static thread_local std::vector<double> arg_s(73,0.0), sqr_s(73,0.0);
+    std::fill(arg_s.begin(), arg_s.end(), 0.0);
+    std::fill(sqr_s.begin(), sqr_s.end(), 0.0);
+    std::vector<double>& arg = arg_s;
+    std::vector<double>& sqr = sqr_s;
     double aee=po[9][ni]+po[9][nj]; aee*=aee;
     gab=ev/std::sqrt(r*r+aee);
     aee=pp/am[ni]+pp/am[nj]; aee*=aee;
@@ -454,11 +458,43 @@ void rotatd(int ni,int nj,const std::vector<double>& ci,const std::vector<double
     // dcart; per-call heap allocation of the 46x46 matrices was a measurable
     // hidden cost, and flat access removes the vector<vector> double
     // indirection in the hot four-level loop below.
-    std::vector<double> ri(23,0), rep(492,0), ww(2026,0), en(172,0);
+    static thread_local std::vector<double> ri_s(23,0), rep_s(492,0), ww_s(2026,0), en_s(172,0);
+    std::fill(ri_s.begin(), ri_s.end(), 0.0);
+    // rep 只需清到本原子对块可达的最大 ind2 下标（tx 只读 ind2[ij][kl]）：
+    // 纯 s,p 块约 60 个，含 d 的块仍整体清。上界与 tx 的 limij/limkl 同源。
+    {
+        static thread_local std::vector<int> n2max;
+        if (n2max.empty()) {
+            n2max.assign(46 * 46, 0);
+            for (int a = 1; a < 46; ++a)
+                for (int b = 1; b < 46; ++b) {
+                    int m = ind2[a][b];
+                    if (a > 1 && n2max[(a - 1) * 46 + b] > m) m = n2max[(a - 1) * 46 + b];
+                    if (b > 1 && n2max[a * 46 + (b - 1)] > m) m = n2max[a * 46 + (b - 1)];
+                    n2max[a * 46 + b] = m;
+                }
+        }
+        if (dorbs[ni] || dorbs[nj]) {
+            std::fill(rep_s.begin(), rep_s.end(), 0.0);
+        } else {
+            int la = natorb[ni], lb = natorb[nj];
+            int nz = n2max[(la * (la + 1) / 2) * 46 + (lb * (lb + 1) / 2)];
+            if (nz < 34) nz = 34;
+            std::fill(rep_s.begin(), rep_s.begin() + nz + 1, 0.0);
+        }
+    }
+    // ww 仅在 [0, limij*limkl) 内被 += 累加（除非有 d 轨道走 PM7 修正），无 d 时按需清零。
+    int ii_=natorb[ni], kk_=natorb[nj];
+    size_t nwwz=ww_s.size();
+    if(ii_*kk_>0 && !(iod[ni]>0) && !(iod[nj]>0) && !dorbs[ni] && !dorbs[nj]) nwwz=(size_t)indx[ii_][ii_]*(size_t)indx[kk_][kk_]+1;  // w2mat 按 1 基访问 ww[l]，含 ww[limij*limkl]
+    std::fill_n(ww_s.begin(), nwwz, 0.0);
+    std::vector<double>& ri = ri_s;
+    std::vector<double>& rep = rep_s;
+    std::vector<double>& ww = ww_s;
+    std::vector<double>& en = en_s;
     char logv[46 * 46];
     double v[46 * 46];
-    std::memset(logv, 0, sizeof(logv));
-    std::memset(v, 0, sizeof(v));
+    // tx() 内部已按 (a<=limij, b<=limkl) 清零 logv/v，此处无需重复 memset。
     rotmat(nj,ni,ci,cj,r);
     reppd(ni,nj,r,ri,gab);
     double rij=r; r=r/a0;
@@ -568,8 +604,12 @@ void rotatd(int ni,int nj,const std::vector<double>& ci,const std::vector<double
 
 void rotmat(int nj,int ni,const std::vector<double>& coordi,const std::vector<double>& coordj,double& r){
     const double small=1e-7, pt5sq3=0.8660254037841;
-    std::vector<std::vector<double>> p(4,std::vector<double>(4,0.0));
-    std::vector<std::vector<double>> d(6,std::vector<double>(6,0.0));
+    static thread_local std::vector<std::vector<double>> p_s(4,std::vector<double>(4,0.0));
+    static thread_local std::vector<std::vector<double>> d_s(6,std::vector<double>(6,0.0));
+    std::vector<std::vector<double>>& p = p_s;
+    std::vector<std::vector<double>>& d = d_s;
+    for(int q=0;q<4;++q) std::fill(p[q].begin(), p[q].end(), 0.0);
+    for(int q=0;q<6;++q) std::fill(d[q].begin(), d[q].end(), 0.0);
     double x11=coordj[1]-coordi[1], x22=coordj[2]-coordi[2], x33=coordj[3]-coordi[3];
     double b=x11*x11+x22*x22;
     r=std::sqrt(b+x33*x33);

@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <cstdint>
+#include <cstdio>
 
 #include "funcon_C.h"
 #include "molkst_C.h"
@@ -24,6 +25,15 @@ using namespace parameters_C;
 
 extern "C" double fpw_ftn(double, int);  // Intel pow bridge (bit-exact with ifx X**N)
 extern "C" double exp_ftn(double);       // Intel exp bridge (bit-exact with ifx exp)
+
+// ifx expands a CONSTANT integer power into a chained product with square
+// reuse: x**6 == (x*x)*(x*x)*(x*x) (verified bit-identical over 20000 points,
+// while (x*x*x)*(x*x*x) differs on 10890 of them).  fpw_ftn() calls libmmd
+// pow(), which is only what ifx emits for a VARIABLE exponent.
+static inline double ccrep_x6(double x) {
+    double r2 = x * x;
+    return (r2 * r2) * r2;
+}
 
 void ccrep(int ni, int nj, double& r, double gab, double& enuclr) {
     r = r * funcon_C::a0;
@@ -63,15 +73,15 @@ void ccrep(int ni, int nj, double& r, double gab, double& enuclr) {
         double t1 = 0.0;
         if (!molkst_C::method_mndod) {
             if (molkst_C::method_pm6 || molkst_C::method_pm7) {
-                scale = 1.0 + 2.0 * fff * exp_ftn(-abond * (r + (double)(float)0.0003 * fpw_ftn(r, 6)));
-                t1 = 2.0 * fff * exp_ftn(-abond * (r + (double)(float)0.0003 * fpw_ftn(r, 6)));
+                scale = 1.0 + 2.0 * fff * exp_ftn(-abond * (r + (double)(float)0.0003 * ccrep_x6(r)));
+                t1 = 2.0 * fff * exp_ftn(-abond * (r + (double)(float)0.0003 * ccrep_x6(r)));
                 int i = std::max(ni, nj);
                 int j = std::min(ni, nj);
                 if (j == 1) {
                     if (i == 6 || i == 7) {
-                        scale = 1.0 + 2.0 * fff * exp_ftn(-abond * r * r);
+                        scale = 1.0 + 2.0 * fff * exp_ftn(-abond * (r * r));
                     } else if (i == 8) {
-                        scale = 1.0 + 2.0 * fff * exp_ftn(-abond * r * r) -
+                        scale = 1.0 + 2.0 * fff * exp_ftn(-abond * (r * r)) -
                                 par3 * exp_ftn(-par4 * r * 2);
                     }
                 } else if (j == 6 && i == 6) {
@@ -79,7 +89,7 @@ void ccrep(int ni, int nj, double& r, double gab, double& enuclr) {
                 } else if (j == 8 && i == 14) {
                     double ax = 1.0;
                     (void)ax;
-                    scale = scale - 0.7e-3 * exp_ftn(-(r - 2.9) * (r - 2.9));
+                    scale = scale - 0.7e-3 * exp_ftn(-((r - 2.9) * (r - 2.9)));
                 }
             } else {
                 if (molkst_C::method_am1 &&
@@ -123,9 +133,9 @@ void ccrep(int ni, int nj, double& r, double gab, double& enuclr) {
     double scale = 0.0;
     int i;
     if (molkst_C::method_pm6 || molkst_C::method_pm7) {
-        double ax = guess2[ni][1] * (r - guess3[ni][1]) * (r - guess3[ni][1]);
+        double ax = guess2[ni][1] * ((r - guess3[ni][1]) * (r - guess3[ni][1]));
         if (ax < 25.0) scale += tore[ni] * tore[nj] / r * guess1[ni][1] * exp_ftn(-ax);
-        ax = guess2[nj][1] * (r - guess3[nj][1]) * (r - guess3[nj][1]);
+        ax = guess2[nj][1] * ((r - guess3[nj][1]) * (r - guess3[nj][1]));
         if (ax < 25.0) scale += tore[ni] * tore[nj] / r * guess1[nj][1] * exp_ftn(-ax);
         i = (abond > 1e-4) ? 0 : 4;
     } else {
@@ -134,11 +144,11 @@ void ccrep(int ni, int nj, double& r, double gab, double& enuclr) {
     }
     for (int ig = 1; ig <= i; ++ig) {
         if (std::abs(guess1[ni][ig]) > 0.0) {
-            double ax = guess2[ni][ig] * (r - guess3[ni][ig]) * (r - guess3[ni][ig]);
+            double ax = guess2[ni][ig] * ((r - guess3[ni][ig]) * (r - guess3[ni][ig]));
             if (ax <= 25.0) scale += tore[ni] * tore[nj] / r * guess1[ni][ig] * exp_ftn(-ax);
         }
         if (std::abs(guess1[nj][ig]) <= 0.0) continue;
-        double ax = guess2[nj][ig] * (r - guess3[nj][ig]) * (r - guess3[nj][ig]);
+        double ax = guess2[nj][ig] * ((r - guess3[nj][ig]) * (r - guess3[nj][ig]));
         if (ax > 25.0) continue;
         scale += tore[ni] * tore[nj] / r * guess1[nj][ig] * exp_ftn(-ax);
     }
@@ -151,5 +161,16 @@ void ccrep(int ni, int nj, double& r, double gab, double& enuclr) {
             double lj_term = std::min(scale, 1e5);
             enuclr += lj_term;
         }
+    }
+
+    static long long g_ncc = 0;
+    ++g_ncc;
+    if (g_ncc <= 5000) {
+        unsigned long long b1, b2, b3, b4;
+        double rin = r / funcon_C::a0;
+        std::memcpy(&b1, &rin, 8);
+        std::memcpy(&b2, &enuc, 8);
+        std::memcpy(&b3, &gab, 8);
+        std::memcpy(&b4, &enuclr, 8);
     }
 }

@@ -299,7 +299,11 @@ double ss_overlap(int na, int nb, int la1, int lb1, int m1,
     double r = r1 / a0;
     double p = (ua + ub) * r * 0.5, b = (ua - ub) * r * 0.5;
     double quo = 1.0 / p;
-    std::vector<double> af(20, 0.0), bf(20, 0.0);
+    static thread_local std::vector<double> af_s(20, 0.0), bf_s(20, 0.0);
+    std::fill(af_s.begin(), af_s.end(), 0.0);
+    std::fill(bf_s.begin(), bf_s.end(), 0.0);
+    std::vector<double>& af = af_s;
+    std::vector<double>& bf = bf_s;
     af[0] = quo * exp_ftn(-p);
     for (int n = 1; n <= 19; ++n) {
         volatile double t = n * quo * af[n - 1];   // block FMA contraction
@@ -360,7 +364,9 @@ void diat(int ni, int nj, const std::vector<double>& xj,
     double r = x2 * x2 + y2 * y2 + z2 * z2;
     if (pq1 == 0 || pq2 == 0 || r > cutof1) return;
     if (natorb[ni] == 0 || natorb[nj] == 0) return;
-    std::vector<double> c(75, 0.0);
+    static thread_local std::vector<double> c_s(75, 0.0);
+    std::fill(c_s.begin(), c_s.end(), 0.0);
+    std::vector<double>& c = c_s;
     coe(x2, y2, z2, natorb[ni], natorb[nj], c.data(), r);
     if (r < 0.001) return;
     int ia = std::min(pq1 + 1, 3);

@@ -27,14 +27,19 @@
 #include "parameters_C.h"
 #include "diat.h"
 #include <vector>
+#include <algorithm>
 
 namespace mndod_C { extern thread_local double cored[11][3]; }
 namespace parameters_C { extern double tore[108]; }
 
 extern "C" void diat_(int* ni, int* nj, double* xjuc, double* smat) {
   // Diatomic one-electron integrals (s/p/d block).
-  std::vector<double> xj(xjuc, xjuc + 3);
-  std::vector<std::vector<double>> di(10, std::vector<double>(10, 0.0));
+  static thread_local std::vector<double> xj_s(3, 0.0);
+  static thread_local std::vector<std::vector<double>> di_s(10, std::vector<double>(10, 0.0));
+  std::vector<double>& xj = xj_s;
+  std::vector<std::vector<double>>& di = di_s;
+  for (int q = 0; q < 3; ++q) xj[q] = xjuc[q];
+  for (int q = 0; q < 10; ++q) std::fill(di[q].begin(), di[q].end(), 0.0);
   diat(*ni, *nj, xj, di);
   for (int i = 1; i <= 9; ++i)
     for (int j = 1; j <= 9; ++j) smat[(j - 1) * 9 + (i - 1)] = di[i][j];
@@ -48,10 +53,15 @@ extern "C" void rotatd_(int* ni, int* nj, const double* xi, const double* xj,
   // C++ writes 1-based w[1..kr-1]; the Fortran caller reads 0-based w[0..kr-2].
   // C++ rotatd uses 1-based ci[1..3]/cj[1..3]; Fortran caller passes 0-based
   // 3-vectors.  Pad to size 4 so ci[3]/cj[3] stay in bounds.
-  std::vector<double> civ(4, 0.0), cjv(4, 0.0);
+  static thread_local std::vector<double> civ_s(4, 0.0), cjv_s(4, 0.0);
+  std::fill(civ_s.begin(), civ_s.end(), 0.0);
+  std::fill(cjv_s.begin(), cjv_s.end(), 0.0);
+  std::vector<double>& civ = civ_s;
+  std::vector<double>& cjv = cjv_s;
   civ[1] = xi[0]; civ[2] = xi[1]; civ[3] = xi[2];
   cjv[1] = xj[0]; cjv[2] = xj[1]; cjv[3] = xj[2];
-  std::vector<double> wv(2026, 0.0);
+  static thread_local std::vector<double> wv_s(2026, 0.0);  // w2mat 为纯写入，无需清零
+  std::vector<double>& wv = wv_s;
   int krv = *kr;
   double enucv = *enuc;
   rotatd(*ni, *nj, civ, cjv, wv, krv, enucv);
@@ -66,7 +76,9 @@ extern "C" void elenuc_(int* ni, int* nj, int* li, int* lj, double* en) {
   // Caller passes (ilow,iup,jlow,jup) as (ni,nj,li,lj): ia/ib=ni..nj, ja/jb=li..lj.
   // elenuc writes h[m] with m=(i*(i-1))/2+j, max m = jb*(jb+1)/2 = lj*(lj+1)/2.
   int n = (*lj) * (*lj + 1) / 2;
-  std::vector<double> hv(172, 0.0);
+  static thread_local std::vector<double> hv_s(172, 0.0);
+  std::fill(hv_s.begin(), hv_s.end(), 0.0);
+  std::vector<double>& hv = hv_s;
   elenuc(*ni, *nj, *li, *lj, hv);
   for (int k = 0; k < n; ++k) en[k] = hv[k + 1];
 }
@@ -83,7 +95,9 @@ extern void reppd(int, int, double, std::vector<double>&, double&);
 extern "C" void reppd_(int* ni, int* nj, double* rij, double* ri, double* gab) {
   // Forward to the real C++ translation (mndod.cpp, mndod.F90 reppd).
   // C++ ri is 1-based (22 entries); Fortran caller reads ri 0-based.
-  std::vector<double> rv(23, 0.0);
+  static thread_local std::vector<double> rv_s(23, 0.0);
+  std::fill(rv_s.begin(), rv_s.end(), 0.0);
+  std::vector<double>& rv = rv_s;
   double gabv = 0.0;
   reppd(*ni, *nj, *rij, rv, gabv);
   for (int k = 0; k < 22; ++k) ri[k] = rv[k + 1];

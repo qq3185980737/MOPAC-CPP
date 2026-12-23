@@ -251,7 +251,12 @@ double meci() {
 
     dijkl.assign(norbs * nmos * (nmos * (nmos + 1) / 2), 0.0);
     xy.assign(nmos * nmos * nmos * nmos, 0.0);
-    std::vector<double> cij(lm61), ckl(lm61), wcij(lm61);
+    // ijkl()/partxy() 以 1-based 语义使用这三个缓冲：cij(1..npairs)，
+    // 而 npairs == lm61（lm61 就是 AO 对数 = 45*n9+10*n4+n1）。F90 里
+    // 声明为 (lm61) 的自动数组靠栈上溢出"侥幸"工作，C++ 里则是堆越界
+    // （NH3 C.I.=4：写 cij[13] 越过 13 个 double 的堆块，0xC0000374）。
+    // 按 1-based 语义补 1 个槽位，数值路径不变。
+    std::vector<double> cij(lm61 + 1), ckl(lm61 + 1), wcij(lm61 + 1);
     ijkl(cp.data(), cfull.data(), nelec, nmos, dijkl.data(), cij.data(),
          ckl.data(), wcij.data(), xy.data());
 
@@ -682,10 +687,6 @@ double meci() {
     state_Irred_Rep = namo[root_requested];
     state_spin = tspin_tbl[ispin[root_requested] - 1];
     state_QN = jndex[root_requested];
-    // TEMP-DIAG: print the selected root state (energy + multiplicity)
-    std::fprintf(stdout, " TMPDIAG-ROOT root=%d ispin=%d E=%.6f eV spin=%s irr=%s\n",
-                 root_requested, ispin[root_requested], eig[root_requested - 1],
-                 state_spin.c_str(), namo[root_requested].c_str());
 
     // Store the tracked state-averaged basis for the next meci() call
     // (continuous adiabatic following across MD steps / geometries).

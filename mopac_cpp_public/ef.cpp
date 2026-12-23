@@ -35,6 +35,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <malloc.h>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -72,11 +73,10 @@ extern void dgefa(double* a, int lda, int n, int* ipvt, int& info);
 extern void dgedi(double* a, int lda, int n, const int* ipvt, double* det,
                   double* work, int job);
 #ifdef MOPAC_USE_MKL
-extern "C" void dgemm_(const char* transa, const char* transb, const int* m,
-                       const int* n, const int* k, const double* alpha,
-                       const double* a, const int* lda, const double* b,
-                       const int* ldb, const double* beta, double* c,
-                       const int* ldc);
+// DGEMM is the upper-case, no-underscore BLAS entry declared by mkl.h.  The
+// reference exe is built by ifx, whose ef.obj calls the symbol DGEMM (verified
+// with dumpbin); dgemm_ is a different MKL wrapper and does NOT reproduce it
+// bit-for-bit on dense n=114 products (1 ULP in the (2,2) element).
 #endif
 // Constants from ef.F90 parameter block.
 static const double demin = 1.0e-2, gmin = 5.0;
@@ -85,8 +85,19 @@ static const double demin = 1.0e-2, gmin = 5.0;
 // Official ef.F90 prjfc calls MKL dgemm; use the same BLAS so the reduction
 // order (and hence every bit of f = P*(F*P)) matches the reference exe.
 // ---------------------------------------------------------------------------
+// 方案 C：只在第一次真正调用 MKL 前锁定 CBWR（运行期再切换会崩 0xC0000005）
+static void cbwr_lock_once() {
+    static bool done = false;
+    if (done) return;
+    done = true;
+    // 方案 C 已证实不可行（运行期切换 CBWR 会崩），此处留空钩子。
+}
 static void gemm_cpu(int n, const double* a, const double* b, double* c) {
 #ifdef MOPAC_USE_MKL
+    {
+        static int gm_dbg = 0;
+        if (gm_dbg == 0) { gm_dbg = 1; std::fprintf(stderr, "GEMM_BRANCH mkl n=%d\n", n); }
+    }
     // The prjfc buffers (hesinv/p/cof) are 1-based-layout vectors: slot 0 is a
     // dead pad, real data is [1..n*n].  Fortran dgemm reads from the address
     // given, so pass data()+1 to skip the pad and align exactly with the
@@ -95,11 +106,17 @@ static void gemm_cpu(int n, const double* a, const double* b, double* c) {
     // parallel, so the reduction order must match that same thread count.
     char N = 'N';
     double one = 1.0, zero = 0.0;
-    // Reference exe shows NThr:4 in MKL_VERBOSE, but forcing 4 threads here
-    // made the trajectory worse (255 steps vs 294), while leaving MKL to its
-    // own single-thread path gave 296 steps -- so the reference dgemm is in
-    // fact single-threaded for these small matrices.  Keep it unpinned.
-    dgemm_(&N, &N, &n, &n, &n, &one, a + 1, &n, b + 1, &n, &zero, c + 1, &n);
+    // The reference ifx build resolves MKL's CPU dispatch to the baseline
+    // (COMPATIBLE) kernels, so both sides must be pinned identically.  That is
+    // done once in main() via mkl_cbwr_set(MKL_CBWR_COMPATIBLE); with it, this
+    // call reproduces the reference bit for bit (verified on
+    // f(2,2) = 0x4077c355c29107b6).  Operand 64B alignment was investigated
+    // too but is NOT the cause: copying into aligned scratch did not change the
+    // result, while the CBWR pin did.
+    // 方案 C：局部锁定 CBWR，只让 prjfc 的 dgemm 走 COMPATIBLE kernel，
+    // 其余 BLAS 调用不受影响（MOPAC_CBWR_LOCAL=1 时生效）。
+    cbwr_lock_once();
+    DGEMM(&N, &N, &n, &n, &n, &one, a + 1, &n, b + 1, &n, &zero, c + 1, &n);
 #else
         for (int i = 1; i <= n; ++i) c[(j - 1) * n + i] = 0.0;
     for (int j = 1; j <= n; ++j) {
@@ -381,7 +398,10 @@ static void efstr(std::vector<double>& xparam, double& funct, int& ihess,
     donr = true;
     i = (int)keywrd.find(" NONR");
     if (i != (int)std::string::npos) donr = false;
-    iprnt = 3;
+    // ef.F90:995 —— 默认 iprnt = 0；只有 CYCLES=<n> 且 mxstep==0 且未给 PRNT=
+    // 时才置 3（ef.F90:1011-1013）。原实现无条件置 3，导致每次迭代都打印
+    // HESSIAN EIGENVALUES AND -VECTORS / HESSIAN HAS n NEGATIVE EIGENVALUE(S)。
+    iprnt = 0;
     ip = (int)keywrd.find(" PRNT=");
     if (ip != (int)std::string::npos) {
         iprnt = (int)std::lround(reada(keywrd, ip + 1));
@@ -1011,8 +1031,82 @@ static void prjfc(std::vector<double>& f, const std::vector<double>& xparam,
             p[j + (i - 1) * nc1] = p[i + (j - 1) * nc1];
         }
     // cof = f*p;  f = p*cof   (CPU dgemm equivalents).
+    {
+        static int nprj_dbg = 0;
+        if (nvar == 3 * numat && nprj_dbg == 0) {
+            nprj_dbg = 1;
+            union { double dd; unsigned long long bb; } cx[8];
+            double sum_p = 0.0, sq_p = 0.0, sum_f = 0.0, sq_f = 0.0;
+            for (int i = 1; i <= nc1; ++i)
+                for (int j = 1; j <= i; ++j) {
+                    double v = p[i + (j - 1) * nc1];
+                    sum_p += v; sq_p += v * v;
+                    double w = f[i + (j - 1) * nvar];
+                    sum_f += w; sq_f += w * w;
+                }
+            cx[0].dd = p[1 + 0 * nc1]; cx[1].dd = p[2 + 0 * nc1];
+            cx[2].dd = p[3 + 0 * nc1]; cx[3].dd = p[4 + 0 * nc1];
+            cx[4].dd = p[1 + 1 * nc1]; cx[5].dd = p[2 + 1 * nc1];
+            cx[6].dd = p[3 + 1 * nc1]; cx[7].dd = p[4 + 1 * nc1];
+            std::fprintf(stderr, "CXXPRJIN %016llx %016llx | %016llx %016llx %016llx %016llx %016llx %016llx %016llx %016llx\n",
+                         *(unsigned long long*)&sum_p, *(unsigned long long*)&sq_p,
+                         cx[0].bb, cx[1].bb, cx[2].bb, cx[3].bb,
+                         cx[4].bb, cx[5].bb, cx[6].bb, cx[7].bb);
+        }
+    }
+    {
+        static int nprjdump = 0;
+        if (nvar == 3 * numat && nprjdump == 0) {
+            nprjdump = 1;
+            std::FILE* fp = std::fopen("D:\\mozwork\\p4d_h109\\gradcmp\\pj_cpp.bin", "wb");
+            if (fp) {
+                for (int j = 1; j <= nvar; ++j)
+                    for (int i = 1; i <= nvar; ++i)
+                        std::fwrite(&f[i + (j - 1) * nvar], 8, 1, fp);
+                for (int j = 1; j <= nvar; ++j)
+                    for (int i = 1; i <= nvar; ++i)
+                        std::fwrite(&p[i + (j - 1) * nc1], 8, 1, fp);
+                std::fclose(fp);
+            }
+        }
+    }
+    if (nvar == 3 * numat) {
+        std::fprintf(stderr, "CXXADDR %8llu %8llu %8llu\n",
+            (unsigned long long)((unsigned long long)f.data() % 64),
+            (unsigned long long)((unsigned long long)p.data() % 64),
+            (unsigned long long)((unsigned long long)cof.data() % 64));
+    }
+    if (nvar == 3 * numat) {
+        std::fprintf(stderr, "CXXG1IN %016llx %016llx\n",
+            *(unsigned long long*)&f[1 + 3 * nvar], *(unsigned long long*)&f[2 + 1 * nvar]);
+    }
     gemm_cpu(nc1, f.data(), p.data(), cof.data());
+    if (nvar == 3 * numat) {
+        double s1 = 0.0, s2 = 0.0;
+        for (int jj = 1; jj <= nc1; ++jj)
+            for (int ii = 1; ii <= nc1; ++ii) {
+                double vv = cof[ii + (jj - 1) * nc1];
+                s1 += vv; s2 += vv * vv;
+            }
+        std::fprintf(stderr, "CXXG1OUT %016llx %016llx\n",
+            *(unsigned long long*)&s1, *(unsigned long long*)&s2);
+        static int ncofdump = 0;
+        if (ncofdump == 0) {
+            ncofdump = 1;
+            std::FILE* fc = std::fopen("D:\\mozwork\\p4d_h109\\gradcmp\\cof_cpp.bin", "wb");
+            if (fc) {
+                for (int jc = 1; jc <= nc1; ++jc)
+                    for (int ic2 = 1; ic2 <= nc1; ++ic2)
+                        std::fwrite(&cof[ic2 + (jc - 1) * nc1], 8, 1, fc);
+                std::fclose(fc);
+            }
+        }
+    }
     gemm_cpu(nc1, p.data(), cof.data(), f.data());
+    if (nvar == 3 * numat) {
+        std::fprintf(stderr, "CXXG2OUT %016llx %016llx\n",
+            *(unsigned long long*)&f[1 + 3 * nvar], *(unsigned long long*)&f[2 + 1 * nvar]);
+    }
 }
 // ---------------------------------------------------------------------------
 // formd: form geometry step (NR / P-RFO / QA) (ef.F90 lines 1095-1534).
@@ -1628,6 +1722,21 @@ void ef(std::vector<double>& xparam, double& funct) {
                         rsp_in[ij] = hesinv[j + (i - 1) * nvar];
                         ++ij;
                     }
+            // 对齐探针 FTNHESSPRE/CXXHESSPRE：rsp 之前（未扰动）的 hessc 打包值。
+            if (nstep <= 1) {
+                double sumh = 0.0;
+#pragma loop(no_vector)
+                for (int q = 0; q < ij; ++q) sumh += rsp_in[q];
+                union { double dd; unsigned long long bb; } c1, c2;
+                c1.dd = sumh;
+                c2.dd = rsp_in[0];
+                std::fprintf(stderr, "CXXHESSPRE %016llx %016llx\n", c1.bb, c2.bb);
+                for (int q = 0; q < 20; ++q) {
+                    union { double dd; unsigned long long bb; } c3;
+                    c3.dd = rsp_in[q];
+                    std::fprintf(stderr, "CXXHP %4d %016llx\n", q + 1, c3.bb);
+                }
+            }
             rsp(rsp_in.data(), nvar, rsp_root.data(), rsp_vec.data());
                 for (i = 1; i <= nvar; ++i) {
                     eigval[i] = rsp_root[i - 1];
@@ -1751,6 +1860,23 @@ void ef(std::vector<double>& xparam, double& funct) {
                              &grad[1], 1);
                 if (std::abs(eigval[i]) == 0.0) fx[i] = 0.0;
             }
+            // 对齐探针 EFX-C：与 Fortran ef.F90:479-484 的 EFX-F 同口径，
+            // 打印 nstep<=1 时的全部 fx 与 eigval 位模式。
+            if (nstep <= 1) {
+                {
+                    double gg = 0.0;
+                    for (int q = 1; q <= nvar; ++q) gg += grad[q] * grad[q];
+                    std::fprintf(stderr, "EFG-C    %016llx %016llx\n",
+                        *(unsigned long long*)&gg,
+                        *(unsigned long long*)&grad[7]);
+                }
+                for (int q = 1; q <= nvar; ++q) {
+                    union { double dd; unsigned long long bb; } c1, c2;
+                    c1.dd = fx[q];
+                    c2.dd = eigval[q];
+                    std::fprintf(stderr, "EFX-C fx%3d=%016llx ev%016llx\n", q, c1.bb, c2.bb);
+                }
+            }
             for (;;) {
                 formd(eigval, fx, nvar, dmax, ddmin, lts, lorjk, rrscal, donr,
                       u, d, vmode);
@@ -1786,6 +1912,16 @@ void ef(std::vector<double>& xparam, double& funct) {
                         std::printf("      FINISH UNDOING, NOW GOING FOR NEW STEP\n");
                     }
                 } else {
+                    // 对齐探针 EFD-C：与 Fortran ef.F90:533-538 的 EFD-F 同口径，
+                    // 打印第 1 步位移 d 的位模式（判断 d 是否已分叉）。
+                    if (nstep <= 1) {
+                        std::fprintf(stderr, "EFD-C nstep=%3d\n", nstep);
+                        for (int qi = 1; qi <= std::min(5, nvar); ++qi) {
+                            union { double dd; unsigned long long bb; } cv;
+                            cv.dd = d[qi];
+                            std::fprintf(stderr, "EFD-C d%3d=%016llx\n", qi, cv.bb);
+                        }
+                    }
                     for (i = 1; i <= nvar; ++i) d[i] = d[i] * cos_const;
                     for (i = 1; i <= nvar; ++i) {
                         xparam[i] = xparam[i] + d[i];

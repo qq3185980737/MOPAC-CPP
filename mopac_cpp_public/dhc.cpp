@@ -96,21 +96,13 @@ void dhc(double* p, double* pa, double* pb, double* xi, int* nat, int if_,
 
     int j = 1, i = 2;
     // 【诊断】dhc 分项计时（临时）
-    static thread_local long long _t_h1 = 0, _t_rot = 0, _t_f2 = 0,
-                                   _t_he = 0, _t_all = 0, _nn = 0;
-    auto _us = []() {
-        return (long long)std::chrono::duration_cast<std::chrono::microseconds>(
-                   std::chrono::steady_clock::now().time_since_epoch())
-            .count();
-    };
-    const long long _c0 = _us();
     int nj = nat[0], ni = nat[1];
     double e1b[45] = {}, e2a[45] = {};
     double shmat[81] = {};
     double enuclr_loc = 0.0;
 
     if (!ignor1) {
-        { const long long _a = _us(); h1elec(nj, ni, &xi[0], &xi[3], shmat); _t_h1 += _us() - _a; }        if (nat[0] == 102 || nat[1] == 102) {
+        h1elec(nj, ni, &xi[0], &xi[3], shmat);        if (nat[0] == 102 || nat[1] == 102) {
             int k = (ic * (ic + 1)) / 2;
             for (i = 1; i <= k; ++i) h[i] = 0.0;
         } else {
@@ -135,7 +127,7 @@ void dhc(double* p, double* pa, double* pb, double* xi, int* nat, int if_,
             point_stub(rij, ni, nj, kr, e2a, e1b, enuclr_loc);
         } else {
             kr = 1;
-            { const long long _a = _us(); rotate(ni, nj, &xi[3], &xi[0], &w[kr], kr, e2a, e1b, enuclr_loc); _t_rot += _us() - _a; }
+            rotate(ni, nj, &xi[3], &xi[0], &w[kr], kr, e2a, e1b, enuclr_loc);
         }
         if (molkst_C::id != 0) {
             for (i = 1; i <= kr - 1; ++i) wk[i] = w[i];
@@ -163,12 +155,12 @@ void dhc(double* p, double* pa, double* pb, double* xi, int* nat, int if_,
             }
         }
         i = -2;
-        { const long long _a = _us(); fock2(f, pv, pav, w, w, wk, i, nfirst_loc, nlast_loc, 1); _t_f2 += _us() - _a; }
+        fock2(f, pv, pav, w, w, wk, i, nfirst_loc, nlast_loc, 1);
     } else {
         enuclr_loc = 0.0;
     }
     double ee = 0.0;
-    { const long long _a = _us(); ee = helect(nlast_loc[2], pav.data(), h.data(), f.data()); _t_he += _us() - _a; }
+    ee = helect(nlast_loc[2], pav.data(), h.data(), f.data());
     if (molkst_C::uhf) {
         for (i = 1; i <= linear; ++i) f[i] = h[i];
         i = -2;
@@ -177,16 +169,5 @@ void dhc(double* p, double* pa, double* pb, double* xi, int* nat, int if_,
     } else {
         ee = ee * 2.0;
     }
-    static thread_local const bool _dbg_part = std::getenv("DHCPART") != nullptr;
-    if (_dbg_part) {
-        unsigned long long ha, hb;
-        std::memcpy(&ha, &ee, 8);
-        std::memcpy(&hb, &enuclr_loc, 8);
-        std::fprintf(stderr, "DHCPART %016llX %016llX\n", ha, hb);
-    }
     dener = ee + enuclr_loc;
-    _t_all += _us() - _c0;
-    ++_nn;
-    if ((_nn % 100000) == 0)
-        std::fprintf(stderr, "DHCPROF n=%lld h1=%lld rot=%lld f2=%lld he=%lld all=%lld\n", _nn, _t_h1, _t_rot, _t_f2, _t_he, _t_all);
 }

@@ -25,6 +25,10 @@
 #include <cstdlib>
 #include <string>
 
+#ifdef MOPAC_USE_MKL
+#include <mkl.h>
+#endif
+
 #include "chanel_C.h"
 #include "molkst_C.h"
 
@@ -51,6 +55,27 @@ int main(int argc, char** argv) {
         std::getenv("OMP_NUM_THREADS") == nullptr) {
         _putenv_s("MKL_NUM_THREADS", "1");
     }
+#ifdef MOPAC_USE_MKL
+    // ----------------------------------------------------------------
+    // MKL CPU dispatch must be pinned to the "compatible" kernel set.
+    // The ifx-built 2016 reference resolves MKL's dispatch to the baseline
+    // (SSE2) kernels, while a separately linked MSVC build resolves to the
+    // AVX-512 kernels.  Both are correct, but they reduce in a different
+    // order, so dense products differ in their last bit: inside prjfc the
+    // second dgemm (P*(F*P), n=114) produced f(2,2)=0x4077c355c29107b5 with
+    // the AVX-512 kernel and 0x4077c355c29107b6 with the reference kernel.
+    // Forcing CBWR to COMPATIBLE reproduces the reference dispatch exactly
+    // and removes that 1 ULP seed from the EF Hessian.
+    // Must run before the first MKL call.
+    // ----------------------------------------------------------------
+    // 【结论 2026-12-23】"方案 C（只锁 prjfc 的 dgemm + dsyevd）"在 MKL 上不可行：
+    // mkl_cbwr_set 必须在任何 MKL 调用之前设定，运行期再次调用会直接崩
+    // 0xC0000005（三次实测，.out 截断在坐标块）。MKL 的 kernel dispatch 是
+    // 进程级的，无法按调用点分别选择，只能全局二选一。
+    if (std::getenv("MKL_CBWR") == nullptr) {
+        mkl_cbwr_set(MKL_CBWR_COMPATIBLE);
+    }
+#endif
     gui = false;
     iw0 = 0;
 

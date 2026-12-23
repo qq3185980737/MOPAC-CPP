@@ -19,11 +19,7 @@ double helect(int n, const std::vector<double>& p, const std::vector<double>& h,
 // 核心实现（指针版本；vector 版本在上一行做 .data() 转发）。
 
 double helect(int n, const double* p, const double* h, const double* f) {
-    // 【修复5】原来把 getenv("HELECT_PAIR") 放在内层循环里：EF 梯度阶段
-    // helect 被调用约 4.5e5 次，每次逐行查环境变量，累计数百万次 getenv，
-    // 单这一项就占 dhc 耗时的 ~49%。改为函数内一次性读取。
-    static const bool _pair_split = std::getenv("HELECT_PAIR") != nullptr;
-    double ed = 0.0, ee = 0.0;
+        double ed = 0.0, ee = 0.0;
     int k = 0;  // Fortran k starts at 1 after first increment
     int nn = n + 1;
     for (int i = 2; i <= nn; ++i) {
@@ -33,15 +29,7 @@ double helect(int n, const double* p, const double* h, const double* f) {
         if (i == nn) continue;
         if (jj > 0) {
             double s = 0.0;
-            if (_pair_split) {
-                int mid = jj / 2;
-                double s1 = 0.0, s2 = 0.0;
-                for (int t = 1; t <= mid; ++t) s1 += p[k+t] * (h[k+t] + f[k+t]);
-                for (int t = mid + 1; t <= jj; ++t) s2 += p[k+t] * (h[k+t] + f[k+t]);
-                s = s1 + s2;
-            } else {
-                for (int t = 1; t <= jj; ++t) s += p[k+t] * (h[k+t] + f[k+t]);
-            }
+            for (int t = 1; t <= jj; ++t) s += p[k+t] * (h[k+t] + f[k+t]);
             ee += s;
             k = jj + k;
         }

@@ -44,7 +44,6 @@ void denrot() {
     }
     std::vector<double> b(mpack + 1, 0.0);
     gmetry(geo, coord);
-    std::fprintf(stderr, "DENROT after gmetry iprt0\n");
 
     int iprt = 0;
     std::vector<int> natom(mpack + 1, 0);
@@ -63,11 +62,9 @@ void denrot() {
             natom[j1] = i;
         }
         iprt += kIsp[ii];  // F90: iprt = j1 = iprt + isp(ii)
-        std::fprintf(stderr, "CXXDEN atom %d ii %d ipq %d iprt %d\n", i, ii, ipq, iprt);
         if (ipq != 2) ipq = std::min(std::max(ipq, 1), 3);
 
         for (int j = 1; j <= i; ++j) {
-            std::fprintf(stderr, "DENROT i=%d j=%d\n", i, j);
             double delx = coord[0][j] - coord[0][i];
             double dely = coord[1][j] - coord[1][i];
             double delz = coord[2][j] - coord[2][i];
@@ -101,9 +98,7 @@ void denrot() {
 
             double c[75] = {};
             double rdist = 0.0;
-            std::fprintf(stderr, "DENROT before coe ii=%d jj=%d ipq=%d jpq=%d\n", ii, jj, ipq, jpq);
             coe(delx, dely, delz, ipq, jpq, c, rdist);
-            std::fprintf(stderr, "DENROT after coe\n");
             std::vector<std::vector<double>> arot(10, std::vector<double>(10, 0.0));
             for (int i1 = 1; i1 <= 35; ++i1) {
                 int r1 = kIrotFlat[(i1 - 1) * 5 + 0];
@@ -144,12 +139,6 @@ void denrot() {
         }
     }
 
-    std::fprintf(stderr, "DENROT after loops iprt=%d mpack=%d\n", iprt, mpack);
-    {
-        std::fprintf(stderr, "CXXDEN b");
-        for (int k = 1; k <= std::min(9, mpack); ++k) std::fprintf(stderr, " %.10f", b[k]);
-        std::fprintf(stderr, "\n");
-    }
     // Remove dead space (entries <= -0.1).
     int lcount = 0;
     for (int i = 1; i <= mpack; ++i) {
