@@ -45,6 +45,19 @@ WARNING: 1 atom(s) with coordination >= 7 (4+nbonds > 10), first: atom 2, k=14.
          hybrid orbitals there cannot be bit-identical to the reference.
 ```
 
+A compiler-generated bound check turns the same overwrite into a trap, which is the
+memory-check evidence for the claim above: the reference rebuilt with
+`/check:bounds /DBITS64` (same sources, same optimisation level) stops in `hybrid.F90`
+line 98 with
+
+```
+forrtl: severe (408): fort: (10): Subscript #1 of the array C has value 155
+        which is greater than the upper bound of 145
+```
+
+The run, the build flags and the output produced before the trap are kept in
+`evidence_bounds_c143_q51/`.
+
 ## Recorded values (Release, `/arch:AVX2`, `MKL_CBWR=COMPATIBLE`, MKL/OMP 1 thread)
 
 | deck        | FINAL HEAT OF FORMATION (C++) | note |
