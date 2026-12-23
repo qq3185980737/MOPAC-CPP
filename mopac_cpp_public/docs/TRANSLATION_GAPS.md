@@ -119,7 +119,7 @@ flepo/drc/polar/esp/pmep/interp/capcor/cnvg/helect/pulay）：**参数个数全�
 - `getsym` 仍未接线：4 参真实版从 `std::cin` 读对称性约束（数据流接错），
   目前 readmo 仍调用 0 参 stub——已改为文档化缺口；
 - 验证：5 个用例与官方 `x64\Release\MOPAC2016.exe` 逐位一致
-  （kcal/mol）：H2 85.93132、PM7 H2 -32.01058、MOZYME H2O -57.78971、
+  （kcal/mol）：H2 85.93132、PM7 H2 -32.01058、MOZYME H2O -57.78972、
   H2O -57.79103、硅醇 59.17334。
 
 ## 10. 2026-10-25 COSMO 定位进展（NaN 根因）

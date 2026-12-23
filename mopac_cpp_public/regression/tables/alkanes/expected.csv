@@ -1,0 +1,5 @@
+job,code,heat_kcal_per_mol,gradient_norm,ef_cycles,deck
+c12h26_alltrans,cpp,-66.96812,0.98616,170,alkanes/c12h26_alltrans.mop
+c12h26_alltrans,ftn,-67.40147,0.95140,174,alkanes/c12h26_alltrans.mop
+c16h34_alltrans,cpp,-90.92478,0.00832,146,alkanes/c16h34_alltrans.mop
+c16h34_alltrans,ftn,-90.92479,0.01427,151,alkanes/c16h34_alltrans.mop

@@ -20,8 +20,12 @@ cites.
 | `figures/` | Figures 1-3 as 600 dpi TIFF |
 
 Inputs, recorded outputs and the comparison script live with the code, not here:
-`mopac_cpp_public/regression/` (349 decks + 16 Table 2 decks, `out_cpp/` from the v1.3.3
+`mopac_cpp_public/regression/` (365 decks: 349 corpus + 16 legacy table-2 subset,
+`out_cpp/` from the v1.3.3
 binary, `out_ftn/` from the frozen Fortran reference, `cmp_corpus.py`),
+`mopac_cpp_public/regression/tables/` (the 178 table-level decks behind
+Tables 2-5, Section 3.2 and the MOZYME example, with `expected.csv` per
+directory and `run_tables.py`),
 `mopac_cpp_public/bench/` (timing logs, `machine.md`, `results_20261223.md`),
 `mopac_cpp_public/docs/data/ulp_rebuilt/` (the 88-point ULP scan).
 
@@ -46,8 +50,11 @@ Platform: `mopac_cpp_public/bench/machine.md`.
    `FINAL HEAT OF FORMATION` line with the `.arc` value; the JSON next to this file is the
    record of that pass.
 3. Timings: `mopac_cpp_public/bench/run_timing.ps1` on `bench/machine.md` hardware.
-4. ULP scan of Section 3.2: `mopac_cpp_public/docs/data/ulp_rebuilt/manifest.txt` plus
-   `summary_both.csv`.
+4. ULP scan of Section 3.2: `mopac_cpp_public/regression/tables/ulp88/`
+   (decks + `manifest.txt` + `expected.csv`), generated from
+   `mopac_cpp_public/docs/data/ulp_rebuilt/summary_both.csv`.
+5. Table 2-5 values: `python mopac_cpp_public/regression/tables/run_tables.py`
+   (356 jobs; on the build pair it prints `356/356 rows reproduce expected.csv`).
 
 ## History note
 

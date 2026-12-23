@@ -1,4 +1,4 @@
-# Released regression corpus (349 inputs)
+# Released regression corpus (365 decks: 349 corpus + 16 legacy Table 2 subset)
 
 This directory holds the released regression corpus used for the bitwise
 verification reported in the manuscripts (`docs/paper_cpc_manuscript.md`,
@@ -6,13 +6,20 @@ verification reported in the manuscripts (`docs/paper_cpc_manuscript.md`,
 
 ## Layout
 
-- `inputs/` — 349 MOPAC input decks (`*.mop`), covering single points,
-  geometry optimizations, transition-state searches, COSMO runs, CI, and
-  molecular-dynamics/DRC trajectories across the PM7/PM6/AM1/RM1/MNDO
-  Hamiltonians and the MOZYME linear-scaling method.
+- `inputs/` — 365 MOPAC input decks (`*.mop`): the 349 recorded corpus decks
+  (single points, geometry optimizations, transition-state searches, COSMO
+  runs, CI, and molecular-dynamics/DRC trajectories across the
+  PM7/PM6/AM1/RM1/MNDO Hamiltonians and the MOZYME linear-scaling method) plus
+  16 `_t2_*` decks, an older eight-molecule subset of the Table 2 set that is
+  kept only for bookkeeping and is **not** the source of any tabulated value.
+- `tables/` — the input decks behind the manuscript's tables, separate from the
+  corpus: 36 Table 2 decks, 24 base + 24 GAB decks, the two all-trans alkane
+  decks, the 88 single-ULP decks with their manifest, and the three MOZYME
+  inputs, each directory with a measured `expected.csv` and a runner
+  (`run_tables.py`). See `tables/README.md`.
 - `out_cpp/` — 349 recorded outputs from the released C++ build
   (`mopac.exe`, Windows x64, single-threaded: `OMP_NUM_THREADS=1;
-  MKL_NUM_THREADS=1`).
+  MKL_NUM_THREADS=1; MKL_CBWR=COMPATIBLE`).
 - `out_ftn/` — 327 `.arc` summary files from the Fortran reference rebuild
   (Intel ifort/ifx, the verification build pair) for the same inputs
   (the remaining 22 inputs are MD/DRC trajectories that do not produce an

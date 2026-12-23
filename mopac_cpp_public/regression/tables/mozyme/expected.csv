@@ -1,0 +1,7 @@
+job,code,heat_kcal_per_mol,gradient_norm,ef_cycles,deck
+benzene,cpp,22.99359,,0,mozyme/benzene.mop
+benzene,ftn,22.99359,,0,mozyme/benzene.mop
+c12h26,cpp,1286.88587,,0,mozyme/c12h26.mop
+c12h26,ftn,1286.88587,,0,mozyme/c12h26.mop
+h2o,cpp,-57.78972,,0,mozyme/h2o.mop
+h2o,ftn,-57.78972,,0,mozyme/h2o.mop

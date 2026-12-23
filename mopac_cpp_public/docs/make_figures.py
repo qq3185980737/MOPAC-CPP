@@ -32,7 +32,7 @@ DATA = os.path.join(HERE, "data", "ulp_rebuilt")
 
 # Baselines of the unperturbed C12H26 EF run, current build / reference build.
 BASE_CPP_H, BASE_CPP_N = -66.96812, 170
-BASE_FTN_H, BASE_FTN_N = -67.40229, 174
+BASE_FTN_H, BASE_FTN_N = -67.40147, 174
 
 
 def fig2():
@@ -67,12 +67,16 @@ def fig2():
                 zorder=2, label="reference (ifx/MKL build)")
 
     xr = max(xs)
-    ax1.annotate("port baseline 170 steps, \u221266.96812", xy=(xr, BASE_CPP_H),
+    ax1.annotate("port baseline %d steps, %s" % (BASE_CPP_N, ("%.5f" % BASE_CPP_H).replace("-", "\u2212")),
+                 xy=(xr, BASE_CPP_H),
                  xytext=(-2, 6), textcoords="offset points", ha="right",
-                 fontsize=7.5, color="#2E7D32", va="bottom")
-    ax1.annotate("reference baseline 174 steps, \u221267.40229", xy=(xr, BASE_FTN_H),
-                 xytext=(-2, -5), textcoords="offset points", ha="right",
-                 fontsize=7.5, color="#C62828", va="top")
+                 fontsize=7.5, color="#2E7D32", va="bottom",
+                 bbox=dict(fc="white", ec="none", alpha=0.75, pad=1.5))
+    ax1.annotate("reference baseline %d steps, %s" % (BASE_FTN_N, ("%.5f" % BASE_FTN_H).replace("-", "\u2212")),
+                 xy=(min(xs), BASE_FTN_H),
+                 xytext=(4, -10), textcoords="offset points", ha="left",
+                 fontsize=7.5, color="#C62828", va="top",
+                 bbox=dict(fc="white", ec="none", alpha=0.75, pad=1.5))
     ax1.set_ylabel("FINAL HEAT (kcal/mol)", fontsize=9)
     ax1.set_title("C12H26 EF optimization: effect of a single \u00b11-ULP perturbation "
                   "of the initial state (88 runs)", fontsize=9.5, pad=6)

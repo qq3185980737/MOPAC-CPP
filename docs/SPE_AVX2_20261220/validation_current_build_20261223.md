@@ -7,13 +7,14 @@ mtime 2026-12-23 17:32:29), each deck in its own working directory, single-threa
 
 | Quantity | Value |
 |---|---|
-| Decks under `regression/inputs/` | 365 (349 recorded corpus + 16 Table 2 decks) |
+| Decks under `regression/inputs/` | 365 (349 recorded corpus + 16 legacy table-2 subset) |
 | Decks run in this pass | 365 |
 | Decks that exited with rc = 0 | 365 |
 | Paired with a Fortran `.arc` summary | 327 |
 | Pairwise bit-identical FINAL HEAT | **324** |
 | Differing pairs | 3 |
 | Decks without a reference `.arc` (MD/DRC and the 16 Table 2 decks) | 38 |
+| Table-level decks re-run separately (`regression/tables/`) | 178, all rows reproduce `expected.csv` |
 | Wall clock for the whole pass | 173.4 s |
 
 Machine-readable detail: `regression_349_summary_20261223.json`
